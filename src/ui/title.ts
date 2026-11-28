@@ -1,0 +1,95 @@
+import { Terrain } from '../core/constants';
+import { generateTerrain, MAPS } from '../core/mapgen';
+import type { Difficulty, MapId } from '../core/state';
+import { CHAPTERS } from '../data/chapters';
+import type { App } from '../game/app';
+import { h, fmt } from './dom';
+import { dateLabel } from './hud';
+
+const CITY_NAMES = ['Kevhavre', 'Port-Lumière', 'Belcanal', 'Saint-Delta', 'Mirabelle-sur-Mer', 'Azurine', 'Clairport', 'Villeflot'];
+
+export function titleScreen(app: App, actions: { newGame(): void; load(): void; options(): void }): HTMLElement {
+  const auto = app.slots().find((s) => s.slot === 'auto')?.info;
+  return h(
+    'div',
+    { class: 'title-screen', testid: 'title' },
+    h(
+      'div',
+      { class: 'title-card' },
+      h('p', { class: 'kicker' }, 'Un city builder des canaux'),
+      h('h1', {}, 'Kev', h('em', {}, 'havre')),
+      h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare : bâtissez une métropole sur le delta.'),
+      h(
+        'div',
+        { class: 'title-actions' },
+        auto ? h('button', { class: 'btn big', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Continuer'), h('small', {}, `${auto.city} · ${CHAPTERS[auto.chapter]?.rank ?? ''} · ${fmt(auto.pop)} hab. · ${dateLabel(auto.day)}`)) : null,
+        h('button', { class: `btn ${auto ? '' : 'big'}`, testid: 'new-game', onclick: actions.newGame }, 'Nouvelle ville'),
+        h('button', { class: 'btn ghost', testid: 'load-game', onclick: actions.load }, 'Charger une partie'),
+        h('button', { class: 'btn ghost', testid: 'title-options', onclick: actions.options }, 'Options'),
+      ),
+    ),
+    h('p', { class: 'credits' }, 'Kevin Creations · 2026'),
+  );
+}
+
+function drawMapPreview(c: HTMLCanvasElement, mapId: MapId, seed: number): void {
+  const t = generateTerrain(seed, mapId, 64);
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const col: Record<number, string> = { [Terrain.Deep]: '#1f7f97', [Terrain.Water]: '#2fa3b3', [Terrain.Sand]: '#ecd7a2', [Terrain.Grass]: '#a4c46c', [Terrain.Forest]: '#5d8d4b', [Terrain.Hill]: '#b2a873' };
+  ctx.fillStyle = '#1f7f97';
+  ctx.fillRect(0, 0, c.width, c.height);
+  const s = c.width / 128;
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      ctx.fillStyle = col[t[y * 64 + x]!]!;
+      const sx = c.width / 2 + (x - y) * s;
+      const sy = 4 + (x + y) * s * 0.5;
+      ctx.fillRect(sx - s, sy, s * 2, s);
+    }
+  }
+}
+
+export function newGameScreen(app: App, onBack: () => void): HTMLElement {
+  let map: MapId = 'delta';
+  let diff: Difficulty = 'normal';
+  const seed = Math.floor(Math.random() * 1e6);
+  const name = h('input', { type: 'text', maxlength: 28, value: CITY_NAMES[Math.floor(Math.random() * CITY_NAMES.length)]!, testid: 'city-name', 'aria-label': 'Nom de la ville' });
+  const mapBtns = MAPS.map((m) => {
+    const c = h('canvas', { width: 256, height: 136 });
+    drawMapPreview(c, m.id, seed);
+    const b = h('button', { class: `map-card ${m.id === map ? 'on' : ''}`, testid: `map-${m.id}`, onclick: () => ((map = m.id), sync()) }, c, h('strong', {}, m.name), h('span', {}, m.desc));
+    b.dataset.id = m.id;
+    return b;
+  });
+  const diffs: { id: Difficulty; name: string; desc: string }[] = [
+    { id: 'facile', name: 'Douce', desc: 'Caisses pleines, peu d’incendies.' },
+    { id: 'normal', name: 'Équilibrée', desc: 'L’expérience prévue.' },
+    { id: 'exigeant', name: 'Exigeante', desc: 'Chaque florin compte.' },
+  ];
+  const diffBtns = diffs.map((d) => {
+    const b = h('button', { class: `diff ${d.id === diff ? 'on' : ''}`, testid: `diff-${d.id}`, onclick: () => ((diff = d.id), sync()) }, h('strong', {}, d.name), h('span', {}, d.desc));
+    b.dataset.id = d.id;
+    return b;
+  });
+  const sync = (): void => {
+    app.sfx('click');
+    for (const b of mapBtns) b.classList.toggle('on', b.dataset.id === map);
+    for (const b of diffBtns) b.classList.toggle('on', b.dataset.id === diff);
+  };
+  return h(
+    'div',
+    { class: 'title-screen' },
+    h(
+      'div',
+      { class: 'title-card wide', testid: 'newgame' },
+      h('h2', {}, 'Fonder une ville'),
+      h('label', { class: 'field' }, h('span', {}, 'Nom de la ville'), name),
+      h('h3', {}, 'Le site'),
+      h('div', { class: 'maps' }, ...mapBtns),
+      h('h3', {}, 'Difficulté'),
+      h('div', { class: 'diffs' }, ...diffBtns),
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: onBack }, 'Retour'), h('button', { class: 'btn big', testid: 'start', onclick: () => app.startNew({ seed, mapId: map, difficulty: diff, cityName: name.value }) }, 'Poser la première pierre')),
+    ),
+  );
+}
