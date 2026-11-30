@@ -8,6 +8,7 @@ import type { Building } from '../core/state';
 import type { World } from '../core/world';
 import { PAL } from '../render/palette';
 import { Renderer } from '../render/renderer';
+import type { ActionRetour, EtatRetour } from '../native/retour';
 import { Ui } from '../ui/ui';
 import { Input } from './input';
 import { autoQuality, loadOptions, SafeStore, saveOptions, type Options } from './storage';
@@ -160,6 +161,33 @@ export class App {
 
   autosave(): void {
     if (this.screen === 'game' && this.options.autosave) this.saveTo('auto');
+  }
+
+  /* ------------------------- Appli Android ------------------------ */
+
+  /** Ce que voit le joueur, pour décider du bouton retour (voir native/retour.ts). */
+  etatRetour(): EtatRetour {
+    return { ecran: this.screen, panneau: this.ui.panneauOuvert(), fondation: this.ui.fondationAffichee(), outil: this.tool.kind !== 'inspect' };
+  }
+
+  /** Bouton retour du téléphone (sauf « quitter », géré par l'appli). */
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'fermer') this.ui.closeTop();
+    else if (a === 'titre') this.ui.showTitle();
+    else if (a === 'outil') this.setTool(INSPECT);
+    else this.ui.openMenu();
+  }
+
+  /**
+   * Appli passée derrière (bouton accueil, appel…) : la ville se met en pause sous le menu, la
+   * partie est sauvegardée et le son coupé ; au retour, le joueur reprend quand il veut.
+   */
+  veille(active: boolean): void {
+    this.audio.veille(active);
+    if (!active || this.screen !== 'game') return;
+    this.cancelDrag();
+    if (!this.ui.menuOuvert()) this.ui.openMenu();
+    if (this.options.autosave) this.saveTo('auto');
   }
 
   setOptions(o: Partial<Options>): void {

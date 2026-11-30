@@ -14,6 +14,22 @@ avec cycle jour/nuit, fumées, voitures, incendies et faisceau du phare.
 - `npm install` puis `npm run dev` et ouvrez l'adresse affichée.
 - Sur GitHub Pages, la CI publie automatiquement la branche `main`.
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevhavre/releases/latest/download/kevhavre.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés du jeu lui-même (les tours du front de mer de la ville de démonstration).
+- Bouton retour :
+  - il referme d'abord ce qui est ouvert : fenêtre, tiroir des bâtiments, fiche ;
+  - avec un outil en main (route, zone, démolition, bâtiment), il le repose ;
+  - en pleine partie, il ouvre le menu et la ville se met en pause ;
+  - sur « Fonder une ville », il ramène au titre ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, la ville se met en pause sous le menu, le son se coupe et la partie est sauvegardée.
+- Tout est embarqué : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : route glissée, zone, éolienne, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Contenu
 
 - 3 cartes (Delta, Archipel, Baie), 3 difficultés, nom de ville libre.
