@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevhavre",
+  "appName": "KEVHAVRE",
+  "webDir": "dist",
+  "backgroundColor": "#1b6f8a",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#1b6f8a",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

@@ -6,6 +6,7 @@ import './ui/style.css';
 import { App } from './game/app';
 import { Bot } from './core/bot';
 import { starterPlan, summary } from './game/debug';
+import { initNatif } from './native/natif';
 
 const canvas = document.getElementById('world') as HTMLCanvasElement;
 const root = document.getElementById('ui') as HTMLElement;
@@ -26,3 +27,6 @@ const app = new App(canvas, root);
   starterPlan: () => starterPlan(app),
   tileCenter: (x: number, y: number) => app.renderer.tileCenter(x, y),
 };
+
+// Appli Android : bouton retour et mise en arrière-plan (sans effet dans le navigateur).
+initNatif(app);

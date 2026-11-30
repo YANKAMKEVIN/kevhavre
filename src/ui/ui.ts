@@ -204,6 +204,21 @@ export class Ui {
     return false;
   }
 
+  /** Une fenêtre, le tiroir des bâtiments ou une fiche est ouvert (le bouton retour le referme). */
+  panneauOuvert(): boolean {
+    return this.stack.length > 0 || !!this.root.querySelector('.drawer') || !!this.inspected;
+  }
+
+  /** L'écran « Fonder une ville » est affiché. */
+  fondationAffichee(): boolean {
+    return !!this.layer.querySelector('[data-testid=newgame]');
+  }
+
+  /** Le menu (pause) est ouvert. */
+  menuOuvert(): boolean {
+    return this.stack.some((s) => s.id === 'menu');
+  }
+
   private closeAll(): void {
     this.modalLayer.replaceChildren();
     this.stack = [];
@@ -267,7 +282,7 @@ export class Ui {
     render();
   }
 
-  private openMenu(): void {
+  openMenu(): void {
     const prev = this.app.speed;
     this.app.setSpeed(0);
     this.open(

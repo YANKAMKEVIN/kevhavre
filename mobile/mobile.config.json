@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = une capture du jeu lui-même (les tours du front de mer de la ville de démonstration, mobile/source-icone.png). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "mobile/source-icone.png",
+    "backgroundCrop": { "left": 430, "top": 960, "width": 570, "height": 570 },
+    "color": "#1b6f8a"
+  }
+}

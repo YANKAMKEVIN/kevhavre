@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'e2e/out'] },
+  { ignores: ['dist', 'node_modules', 'e2e/out', 'android'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -14,7 +14,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['e2e/**/*.mjs', 'scripts/**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', process: 'readonly', window: 'readonly', document: 'readonly', setTimeout: 'readonly', fetch: 'readonly', getComputedStyle: 'readonly', Image: 'readonly', localStorage: 'readonly', clearTimeout: 'readonly' } },
+    files: ['e2e/**/*.mjs', 'scripts/**/*.mjs', 'mobile/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', window: 'readonly', document: 'readonly', setTimeout: 'readonly', fetch: 'readonly', getComputedStyle: 'readonly', Image: 'readonly', localStorage: 'readonly', clearTimeout: 'readonly', URL: 'readonly', Buffer: 'readonly', devicePixelRatio: 'readonly', innerWidth: 'readonly', innerHeight: 'readonly', performance: 'readonly', requestAnimationFrame: 'readonly', navigator: 'readonly' } },
   },
 );

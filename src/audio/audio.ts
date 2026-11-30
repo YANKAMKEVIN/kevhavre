@@ -30,6 +30,13 @@ export class Audio {
     this.startMusic();
   }
 
+  /** Appli en arrière-plan : le son se coupe, et revient au retour. */
+  veille(active: boolean): void {
+    if (!this.ctx) return;
+    if (active) void this.ctx.suspend();
+    else if (this.ctx.state === 'suspended') void this.ctx.resume();
+  }
+
   setVolumes(music: number, sfx: number): void {
     this.music = music;
     this.sfx = sfx;
