@@ -63,12 +63,26 @@ open ios/App/App.xcodeproj
 | --- | --- |
 | `npm run typecheck` | TypeScript strict |
 | `npm run lint` | ESLint (fichiers ≤ 650 lignes, pas de fichier-dieu) |
-| `npm test` | 36 tests Vitest, dont 3 campagnes complètes jouées par le bot jusqu'à la victoire |
+| `npm test` | 76 tests Vitest, dont 3 campagnes complètes jouées par le bot jusqu'à la victoire, le premier geste guidé, les félicitations et la palette (contrastes, daltonisme) |
 | `npm run e2e` | Parcours Playwright complet : titre, construction à la souris, budget, vues, sauvegarde, victoire, nuit, rechargement, puis téléphone tactile. Captures dans `e2e/out/` |
+| `npm run e2e:grille` | La grille seule (`e2e/grille.mjs`), sur deux téléphones debout (412 × 915 et 360 × 640). `npm run e2e` l'enchaîne après le parcours |
 | `npm run simulate` | Équilibrage : le bot joue toutes les cartes et affiche la courbe de progression |
 | `npm run ci` | Tout enchaîner |
 
 La CI GitHub (`.github/workflows/ci.yml`) bloque sur chacune de ces étapes avant de déployer.
+
+Sur une machine partagée, `E2E_PORT=38472 npm run e2e` change le port du serveur de prévisualisation ; les parcours vérifient que la page servie est bien Kevhavre avant de jouer.
+
+## Grille mobile (version 1.3.0)
+
+Le jeu suit la grille tirée des jeux mobiles les plus téléchargés ; `e2e/grille.mjs` la mesure à chaque PR.
+
+- **Accueil** : un seul gros bouton sous le pouce (« Fonder ma ville », ou « Continuer » dès qu'une ville est sauvegardée), centré à 75,5 % de la hauteur, 320 × 56 px au moins. Nouvelle ville, Charger et Options passent en boutons discrets.
+- **Deux touchers avant de jouer** : « Fonder ma ville », puis « Poser la première pierre », toujours à l'écran même sur un petit téléphone.
+- **Premier geste guidé** : une main fantôme désigne « Route » (cible éclairée, reste assombri), puis glisse sur la carte là où tracer la première rue. Elle ne prend aucun toucher et disparaît pour de bon dès la première case de route (`guided` dans les options, format v2 ; un joueur qui a déjà une ville n'est pas guidé). Logique dans `src/core/guide.ts`, affichage dans `src/ui/guide.ts`.
+- **Cibles** : toutes les commandes font au moins 44 × 44 px (vitesses, menu, onglets, fermeture, curseurs, cases à cocher).
+- **Couleurs** : tous les textes tiennent 4,5:1, alpha composé (terre cuite et turquoise ont une variante « encre » pour le texte). Jamais la couleur seule : initiales H, C, I sous les barres de demande, un signe par zone sur la carte (toit, pastille, croix), signe ⚠ sur les alertes, « trop cher » en toutes lettres.
+- **Passage de rang et victoire** : la carte postale arrive en file (un élément toutes les 300 ms), avec un titre qui change à chaque rang, une phrase qui nomme la performance et, en dernier, le prochain rang et ce qu'il débloquera (`src/core/praise.ts`). « Au travail ! » reste disponible tout de suite.
 
 Sauvegarde versionnée (enveloppe avec somme de contrôle, migration v1 → v2, nettoyage
 des données, copie de secours `.bak`, repli en mémoire si le stockage est indisponible).
@@ -76,11 +90,11 @@ des données, copie de secours `.bak`, repli en mémoire si le stockage est indi
 ## Architecture
 
 - `src/core` : simulation pure, sans DOM (monde, réseaux, économie, croissance,
-  événements, objectifs, commandes, sauvegarde, bot joueur).
+  événements, objectifs, commandes, sauvegarde, bot joueur, premier geste guidé, félicitations).
 - `src/data` : bâtiments et chapitres.
 - `src/render` : rendu isométrique Canvas 2D (caméra, terrain en tuiles mises en cache,
   sprites peints, effets, nuit).
-- `src/ui` : interface DOM (HUD, tiroirs, fenêtres, fiche, titre, tutoriel).
+- `src/ui` : interface DOM (HUD, tiroirs, fenêtres, fiche, titre, tutoriel, main fantôme).
 - `src/game` : application, entrées tactiles et souris, outils, options.
 - `src/audio` : sons et musique WebAudio.
 
