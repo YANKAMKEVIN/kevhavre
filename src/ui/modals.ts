@@ -1,4 +1,5 @@
 import { isUnlocked } from '../core/commands';
+import { nextReward, performanceLine, rankTitle, unlockedAt, VICTORY_TITLE, type Feat } from '../core/praise';
 import { LOAN_AMOUNT, LOAN_MONTHLY, monthlyBudget } from '../core/economy';
 import { repayLoan, setTax, takeLoan } from '../core/commands';
 import { BUILDINGS, CATEGORIES, PLACEABLE, type Category, type PlaceableType } from '../data/buildings';
@@ -45,7 +46,8 @@ export function buildDrawer(app: App, cat: Category, pick: (t: PlaceableType) =>
       },
       h('canvas', { class: 'thumb', 'data-type': t, width: 120, height: 96 }),
       h('strong', {}, d.name),
-      h('span', { class: 'cost' }, unlocked ? (built ? 'Déjà bâti' : money(d.cost)) : `Rang ${CHAPTERS[d.tier]?.rank}`),
+      // Jamais la couleur seule : un prix hors de portée le dit aussi en toutes lettres.
+      h('span', { class: 'cost' }, unlocked ? (built ? 'Déjà bâti' : afford ? money(d.cost) : `${money(d.cost)} · trop cher`) : `Au rang ${CHAPTERS[d.tier]?.rank}`),
       h('span', { class: 'meta' }, meta.join(' · ')),
       h('span', { class: 'desc' }, d.desc),
     );
@@ -212,29 +214,46 @@ export function helpPanel(): HTMLElement {
   );
 }
 
+/** Range les éléments d'une célébration en file : le i-ième arrive après i × 300 ms (voir `.file` dans le style). */
+function queue(...items: (HTMLElement | null)[]): HTMLElement[] {
+  const shown = items.filter((el): el is HTMLElement => el !== null);
+  shown.forEach((el, i) => el.style.setProperty('--i', String(i)));
+  return shown;
+}
+
 /** Carte postale de chapitre : une photo de la ville prise au moment du passage de rang. */
-export function postcardPanel(chapter: number, photo: string, city: string, onGo: () => void): HTMLElement {
-  const ch = CHAPTERS[chapter]!;
-  const unlocked = PLACEABLE.filter((t) => BUILDINGS[t].tier === chapter).map((t) => BUILDINGS[t].name);
-  return h(
-    'div',
-    { class: 'postcard' },
+export function postcardPanel(feat: Feat, seed: number, photo: string, city: string, onGo: () => void): HTMLElement {
+  const ch = CHAPTERS[feat.chapter]!;
+  const unlocked = unlockedAt(feat.chapter);
+  const [figure, ...lines] = queue(
     h('figure', {}, h('img', { src: photo, alt: `Vue de ${city}` }), h('figcaption', {}, h('span', { class: 'stamp' }, ch.rank), `Souvenir de ${city}`)),
-    h('div', { class: 'pc-text' }, h('p', { class: 'kicker' }, `Rang atteint : ${ch.rank}`), h('h3', {}, ch.title), h('p', {}, ch.intro), unlocked.length ? h('p', { class: 'unlocks' }, h('b', {}, 'Débloqué : '), unlocked.join(', ')) : null, h('button', { class: 'btn big', testid: 'chapter-go', onclick: onGo }, 'Au travail !')),
+    h('p', { class: 'kicker', testid: 'surtitre' }, rankTitle(seed, feat.chapter)),
+    h('h3', {}, ch.title),
+    h('p', { class: 'feat', testid: 'exploit' }, performanceLine(feat)),
+    h('p', {}, ch.intro),
+    unlocked.length ? h('p', { class: 'unlocks' }, h('b', {}, 'Débloqué : '), unlocked.join(', ')) : null,
+    h('p', { class: 'next-reward', testid: 'suite' }, nextReward(feat)),
   );
+  // Le bouton est là tout de suite : la fête ne bloque jamais la main.
+  return h('div', { class: 'postcard file', testid: 'postcard' }, figure, h('div', { class: 'pc-text' }, ...lines, h('button', { class: 'btn big', testid: 'chapter-go', onclick: onGo }, 'Au travail !')));
 }
 
 export function victoryPanel(app: App, photo: string, onFree: () => void, onTitle: () => void): HTMLElement {
   const w = app.world;
   const s = w.s.stats;
   const years = (w.s.day / 360).toFixed(1).replace('.', ',');
+  const feat: Feat = { chapter: w.s.chapter, day: w.s.day, pop: w.stats.pop, happy: w.stats.happy, victory: true };
   return h(
     'div',
-    { class: 'victory', testid: 'victory' },
-    h('figure', {}, h('img', { src: photo, alt: 'La métropole' })),
-    h('p', { class: 'kicker' }, 'Le Grand Phare est allumé'),
-    h('h3', {}, `${w.s.cityName}, métropole des canaux`),
-    h('div', { class: 'vstats' }, h('div', {}, h('b', {}, fmt(w.stats.pop)), h('span', {}, 'habitants')), h('div', {}, h('b', {}, years), h('span', {}, 'années de mandat')), h('div', {}, h('b', {}, `${w.stats.happy} %`), h('span', {}, 'de bonheur')), h('div', {}, h('b', {}, fmt(s.firesPut)), h('span', {}, 'incendies maîtrisés'))),
+    { class: 'victory file', testid: 'victory' },
+    ...queue(
+      h('figure', {}, h('img', { src: photo, alt: 'La métropole' })),
+      h('p', { class: 'kicker', testid: 'surtitre' }, VICTORY_TITLE),
+      h('h3', {}, `${w.s.cityName}, métropole des canaux`),
+      h('p', { class: 'feat', testid: 'exploit' }, performanceLine(feat)),
+      h('div', { class: 'vstats' }, h('div', {}, h('b', {}, fmt(w.stats.pop)), h('span', {}, 'habitants')), h('div', {}, h('b', {}, years), h('span', {}, 'années de mandat')), h('div', {}, h('b', {}, `${w.stats.happy} %`), h('span', {}, 'de bonheur')), h('div', {}, h('b', {}, fmt(s.firesPut)), h('span', {}, 'incendies maîtrisés'))),
+      h('p', { class: 'next-reward', testid: 'suite' }, nextReward(feat)),
+    ),
     h('div', { class: 'row' }, h('button', { class: 'btn big', testid: 'free-play', onclick: onFree }, 'Continuer à bâtir'), h('button', { class: 'btn ghost', onclick: onTitle }, 'Écran titre')),
   );
 }

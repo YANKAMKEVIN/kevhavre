@@ -169,7 +169,36 @@ function paintTile(ctx: CanvasRenderingContext2D, w: World, x: number, y: number
     ctx.strokeStyle = shade(ZONE_COL[z]!, -0.2);
     ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.setLineDash([]);
+    zoneMark(ctx, z, sx, sy + TH / 2, shade(ZONE_COL[z]!, -0.45));
     ctx.restore();
+  }
+}
+
+/**
+ * Signe d'une parcelle zonée, pour ne pas compter sur la seule couleur :
+ * un toit pour l'habitat, une pastille pour le commerce, une croix pour l'industrie.
+ */
+function zoneMark(ctx: CanvasRenderingContext2D, z: number, cx: number, cy: number, col: string): void {
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (z === Zone.Res) {
+    ctx.moveTo(cx - 5, cy + 1);
+    ctx.lineTo(cx, cy - 4);
+    ctx.lineTo(cx + 5, cy + 1);
+    ctx.stroke();
+  } else if (z === Zone.Com) {
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.moveTo(cx - 4, cy - 3);
+    ctx.lineTo(cx + 4, cy + 3);
+    ctx.moveTo(cx + 4, cy - 3);
+    ctx.lineTo(cx - 4, cy + 3);
+    ctx.stroke();
   }
 }
 
