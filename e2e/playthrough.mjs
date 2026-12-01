@@ -3,18 +3,14 @@
 // vues, gazette) → sauvegarde → partie entière jouée par le bot jusqu'au Grand Phare →
 // mode libre → rechargement de la sauvegarde auto → nuit → parcours tactile sur téléphone.
 // Usage : npm run build && npm run e2e   (captures dans e2e/out/)
-import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { ROOT as root, serveur } from './serveur.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'e2e', 'out');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const PORT = 4322;
-const URL = `http://127.0.0.1:${PORT}/`;
 const CITY = 'Port-Azur';
 const MAX_YEARS = Number(process.env.E2E_MAX_YEARS ?? 45);
 
@@ -23,19 +19,8 @@ function assert(c, m) {
   if (!c) throw new Error(`Échec : ${m}`);
 }
 
-const server = spawn(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
-{
-  const until = Date.now() + 30000;
-  for (;;) {
-    try {
-      if ((await fetch(URL)).ok) break;
-    } catch {
-      /* pas prêt */
-    }
-    if (Date.now() > until) throw new Error('serveur de prévisualisation muet');
-    await new Promise((r) => setTimeout(r, 250));
-  }
-}
+const server = await serveur(4322);
+const URL = server.url;
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const errors = [];
@@ -253,5 +238,5 @@ try {
   process.exitCode = 1;
 } finally {
   await browser.close();
-  server.kill();
+  server.stop();
 }

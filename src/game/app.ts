@@ -39,7 +39,7 @@ export class App {
   private lastMonthDay = 0;
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement) {
-    this.options = loadOptions(this.store);
+    this.options = loadOptions(this.store, SLOTS.some((slot) => slotInfo(this.store, slot) !== null));
     this.audio.setVolumes(this.options.music, this.options.sfx);
     const q = this.options.quality === 'auto' ? autoQuality() : this.options.quality;
     this.renderer = new Renderer(canvas, q);

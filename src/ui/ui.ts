@@ -3,7 +3,9 @@ import { BUILDINGS, type Category, type PlaceableType } from '../data/buildings'
 import type { App } from '../game/app';
 import type { Overlay } from '../render/renderer';
 import { SpriteCache } from '../render/sprites';
+import { firstGestureDone, guideStep, suggestRoad, type RoadHint } from '../core/guide';
 import { clear, h, fmt } from './dom';
+import { GuideView } from './guide';
 import { buildHud, updateHud, type HudRefs } from './hud';
 import { inspectorPanel } from './inspector';
 import { budgetPanel, buildDrawer, helpPanel, journalPanel, menuPanel, modal, optionsPanel, postcardPanel, savesPanel, victoryPanel, viewsPanel } from './modals';
@@ -25,6 +27,8 @@ export class Ui {
   private inspected: { b: Building | null; x: number; y: number } | null = null;
   private tutoDone = new Set<string>();
   private goalsOpen = true;
+  private guide = new GuideView();
+  private roadHint: RoadHint | null = null;
 
   constructor(private app: App, private root: HTMLElement) {
     this.layer = h('div', { class: 'layer' });
@@ -32,7 +36,7 @@ export class Ui {
     this.modalLayer = h('div', { class: 'modals' });
     this.toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
     this.tuto = h('div', { class: 'tuto', testid: 'tuto' });
-    root.append(this.layer, this.side, this.tuto, this.toasts, this.modalLayer);
+    root.append(this.layer, this.guide.root, this.side, this.tuto, this.toasts, this.modalLayer);
   }
 
   /* ----------------------------- Écrans ----------------------------- */
@@ -40,6 +44,7 @@ export class Ui {
   showTitle(): void {
     this.closeAll();
     this.hud = null;
+    this.guide.hide();
     this.tuto.replaceChildren();
     document.body.dataset.screen = 'title';
     this.layer.replaceChildren(titleScreen(this.app, { newGame: () => this.showNewGame(), load: () => this.openSaves('load'), options: () => this.openOptions() }));
@@ -74,6 +79,7 @@ export class Ui {
 
   onNewGame(): void {
     this.tutoDone.clear();
+    this.roadHint = null;
     this.toast(`Bienvenue, Madame ou Monsieur le maire de ${this.app.world.s.cityName} !`, 'bon');
   }
 
@@ -81,6 +87,7 @@ export class Ui {
     if (!this.hud) return;
     updateHud(this.app, this.hud);
     this.updateTuto();
+    this.updateGuide();
     if (this.inspected && this.side.firstChild) {
       const { b, x, y } = this.inspected;
       if (b && !this.app.world.building(b.id)) this.inspect(null);
@@ -107,6 +114,49 @@ export class Ui {
       h('div', { class: 'tuto-card' }, h('span', { class: 'n' }, `${idx}/${TUTORIAL.length}`), h('p', {}, step.text), h('button', { class: 'skip', testid: 'tuto-skip', onclick: () => this.app.setOptions({ tutorial: false }) }, 'Passer')),
     );
     for (const [id, b] of this.hud?.tools ?? []) b.classList.toggle('pulse', id === step.tool);
+  }
+
+  /**
+   * Premier geste guidé : la main désigne « Route », puis glisse sur la carte là où tracer la rue.
+   * Dès la première case de route, le drapeau `guided` est écrit dans les options : plus de main.
+   */
+  private updateGuide(): void {
+    const app = this.app;
+    if (app.options.guided || !this.hud) return this.guide.hide();
+    const w = app.world;
+    let roads = 0;
+    for (const v of w.s.road) if (v) roads++;
+    if (!app.autoplay && firstGestureDone(roads)) {
+      app.setOptions({ guided: true });
+      return this.guide.hide();
+    }
+    const step = guideStep({ guided: false, tutorial: app.options.tutorial, chapter: w.s.chapter, roads, roadTool: app.tool.kind === 'road', panel: this.panneauOuvert(), autoplay: app.autoplay });
+    const road = this.hud.tools.get('road');
+    if (!step || !road) return this.guide.hide();
+    if (step === 'outil') return this.guide.showTap(road.getBoundingClientRect());
+    // Zone libre de la carte : sous la barre du haut, au-dessus du conseil et des outils.
+    const cam = app.renderer.cam;
+    const top = this.hud.top.getBoundingClientRect().bottom + 50;
+    const card = this.tuto.firstElementChild?.getBoundingClientRect();
+    const bottom = Math.min(road.getBoundingClientRect().top, card && card.top > cam.vh / 2 ? card.top : cam.vh) - 50;
+    const inside = (p: { x: number; y: number }): boolean => p.x > 30 && p.x < cam.vw - 30 && p.y > top && p.y < bottom;
+    const ends = (r: RoadHint): [{ x: number; y: number }, { x: number; y: number }] => [app.renderer.tileCenter(r.x0, r.y0), app.renderer.tileCenter(r.x1, r.y1)];
+    const free = (x: number, y: number): boolean => w.isLand(x, y) && !w.hasRoad(x, y) && !w.buildingAt(x, y);
+    if (!this.roadHint || !ends(this.roadHint).every(inside)) {
+      const c = cam.toTile(cam.vw / 2, (top + bottom) / 2);
+      this.roadHint = suggestRoad(free, c.x - 0.5, c.y - 0.5, cam.vw < 500 ? 5 : 7);
+    }
+    if (this.roadHint) {
+      const [a, b] = ends(this.roadHint);
+      return this.guide.showSwipe(a, b);
+    }
+    const y = (top + bottom) / 2;
+    this.guide.showSwipe({ x: cam.vw / 2 - 80, y: y - 40 }, { x: cam.vw / 2 + 80, y: y + 40 });
+  }
+
+  /** Utilisé par les tests : la rue que la main propose de tracer (en cases). */
+  guideHint(): RoadHint | null {
+    return this.guide.shown ? this.roadHint : null;
   }
 
   /* ----------------------------- Retours ---------------------------- */
@@ -332,7 +382,9 @@ export class Ui {
   showChapter(chapter: number): void {
     const prev = this.app.speed;
     this.app.setSpeed(0);
-    this.open('chapter', 'Nouveau rang', postcardPanel(chapter, this.photo(), this.app.world.s.cityName, () => this.closeTop()), 'postcard-wrap', () => this.app.setSpeed(prev || 1));
+    const w = this.app.world;
+    const feat = { chapter, day: w.s.day, pop: w.stats.pop, happy: w.stats.happy };
+    this.open('chapter', 'Nouveau rang', postcardPanel(feat, w.s.seed, this.photo(), w.s.cityName, () => this.closeTop()), 'postcard-wrap', () => this.app.setSpeed(prev || 1));
   }
 
   showVictory(): void {

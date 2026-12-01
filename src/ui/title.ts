@@ -10,23 +10,28 @@ const CITY_NAMES = ['Kevhavre', 'Port-Lumière', 'Belcanal', 'Saint-Delta', 'Mir
 
 export function titleScreen(app: App, actions: { newGame(): void; load(): void; options(): void }): HTMLElement {
   const auto = app.slots().find((s) => s.slot === 'auto')?.info;
+  const resume = auto ? `${auto.city} · ${CHAPTERS[auto.chapter]?.rank ?? ''} · ${fmt(auto.pop)} hab. · ${dateLabel(auto.day)}` : '';
+  // Un seul gros bouton, sous le pouce : reprendre la ville en cours, sinon en fonder une.
+  const main = auto
+    ? h('button', { class: 'btn big principal', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Continuer'), h('small', {}, resume))
+    : h('button', { class: 'btn big principal', testid: 'new-game', onclick: actions.newGame }, 'Fonder ma ville');
   return h(
     'div',
-    { class: 'title-screen', testid: 'title' },
+    { class: 'title-screen home', testid: 'title' },
     h(
       'div',
       { class: 'title-card' },
       h('p', { class: 'kicker' }, 'Un city builder des canaux'),
       h('h1', {}, 'Kev', h('em', {}, 'havre')),
       h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare : bâtissez une métropole sur le delta.'),
-      h(
-        'div',
-        { class: 'title-actions' },
-        auto ? h('button', { class: 'btn big', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Continuer'), h('small', {}, `${auto.city} · ${CHAPTERS[auto.chapter]?.rank ?? ''} · ${fmt(auto.pop)} hab. · ${dateLabel(auto.day)}`)) : null,
-        h('button', { class: `btn ${auto ? '' : 'big'}`, testid: 'new-game', onclick: actions.newGame }, 'Nouvelle ville'),
-        h('button', { class: 'btn ghost', testid: 'load-game', onclick: actions.load }, 'Charger une partie'),
-        h('button', { class: 'btn ghost', testid: 'title-options', onclick: actions.options }, 'Options'),
-      ),
+    ),
+    h('div', { class: 'title-main' }, main),
+    h(
+      'div',
+      { class: 'title-more' },
+      auto ? h('button', { class: 'btn quiet', testid: 'new-game', onclick: actions.newGame }, 'Nouvelle ville') : null,
+      h('button', { class: 'btn quiet', testid: 'load-game', onclick: actions.load }, 'Charger'),
+      h('button', { class: 'btn quiet', testid: 'title-options', onclick: actions.options }, 'Options'),
     ),
     h('p', { class: 'credits' }, 'Kevin Creations · 2026'),
   );
@@ -83,13 +88,14 @@ export function newGameScreen(app: App, onBack: () => void): HTMLElement {
     h(
       'div',
       { class: 'title-card wide', testid: 'newgame' },
-      h('h2', {}, 'Fonder une ville'),
+      h('header', { class: 'found-head' }, h('h2', {}, 'Fonder une ville'), h('button', { class: 'btn ghost', testid: 'newgame-back', onclick: onBack }, 'Retour')),
       h('label', { class: 'field' }, h('span', {}, 'Nom de la ville'), name),
       h('h3', {}, 'Le site'),
       h('div', { class: 'maps' }, ...mapBtns),
       h('h3', {}, 'Difficulté'),
       h('div', { class: 'diffs' }, ...diffBtns),
-      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: onBack }, 'Retour'), h('button', { class: 'btn big', testid: 'start', onclick: () => app.startNew({ seed, mapId: map, difficulty: diff, cityName: name.value }) }, 'Poser la première pierre')),
+      // Toujours à l'écran, même sur un petit téléphone : la ville se fonde en deux touchers.
+      h('div', { class: 'row found-go' }, h('button', { class: 'btn big', testid: 'start', onclick: () => app.startNew({ seed, mapId: map, difficulty: diff, cityName: name.value }) }, 'Poser la première pierre')),
     ),
   );
 }

@@ -8,9 +8,14 @@ export interface Options {
   autosave: boolean;
   tutorial: boolean;
   dayCycle: boolean;
+  /** Le premier geste (tracer une route) a été fait sur cet appareil : la main fantôme ne revient plus. */
+  guided: boolean;
 }
 
-export const DEFAULT_OPTIONS: Options = { music: 0.5, sfx: 0.7, quality: 'auto', autosave: true, tutorial: true, dayCycle: true };
+/** Version du format des options. 1 : avant le premier geste guidé (pas de champ `v`). */
+export const OPTIONS_VERSION = 2;
+
+export const DEFAULT_OPTIONS: Options = { music: 0.5, sfx: 0.7, quality: 'auto', autosave: true, tutorial: true, dayCycle: true, guided: false };
 
 /** localStorage protégé : bascule en mémoire si le stockage est bloqué (navigation privée, quota). */
 export class SafeStore implements SlotStore {
@@ -64,10 +69,14 @@ export class SafeStore implements SlotStore {
 
 const OPT_KEY = 'kevhavre.options';
 
-export function loadOptions(store: SlotStore): Options {
+/**
+ * Lit les options, champ par champ. `veteran` : une ville est déjà sauvegardée sur l'appareil.
+ * Migration v1 → v2 : un joueur qui a déjà une ville sait tracer une route, on ne le guide pas.
+ */
+export function loadOptions(store: SlotStore, veteran = false): Options {
   try {
     const raw = store.getItem(OPT_KEY);
-    if (!raw) return { ...DEFAULT_OPTIONS };
+    if (!raw) return { ...DEFAULT_OPTIONS, guided: veteran };
     const o = JSON.parse(raw) as Partial<Options>;
     const vol = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
     const bool = (v: unknown, d: boolean): boolean => (typeof v === 'boolean' ? v : d);
@@ -78,15 +87,16 @@ export function loadOptions(store: SlotStore): Options {
       autosave: bool(o.autosave, true),
       tutorial: bool(o.tutorial, true),
       dayCycle: bool(o.dayCycle, true),
+      guided: bool(o.guided, veteran),
     };
   } catch {
-    return { ...DEFAULT_OPTIONS };
+    return { ...DEFAULT_OPTIONS, guided: veteran };
   }
 }
 
 export function saveOptions(store: SlotStore, o: Options): void {
   try {
-    store.setItem(OPT_KEY, JSON.stringify(o));
+    store.setItem(OPT_KEY, JSON.stringify({ v: OPTIONS_VERSION, ...o }));
   } catch {
     /* sans gravité */
   }

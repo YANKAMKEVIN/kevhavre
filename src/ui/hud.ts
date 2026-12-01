@@ -10,6 +10,7 @@ import { ICON } from './icons';
 
 export interface HudRefs {
   root: HTMLElement;
+  top: HTMLElement;
   rank: HTMLElement;
   city: HTMLElement;
   date: HTMLElement;
@@ -37,6 +38,8 @@ export function dateLabel(day: number): string {
 export function buildHud(app: App, actions: { openBuild(): void; openViews(): void; openBudget(): void; openMenu(): void; openJournal(): void; toggleGoals(): void }): HudRefs {
   const bar = (cls: string): HTMLElement => h('span', { class: `bar ${cls}` }, h('i'));
   const rci = { res: bar('r'), com: bar('c'), ind: bar('i') };
+  // La demande ne tient pas à la seule couleur : chaque barre porte son initiale.
+  const col = (b: HTMLElement, letter: string): HTMLElement => h('span', { class: 'rci-col' }, b, h('small', {}, letter));
   const speeds = [ICON.pause, ICON.play, ICON.fast, ICON.faster].map((ic, i) =>
     h('button', { class: 'speed', testid: `speed-${i}`, title: ['Pause', 'Vitesse normale', 'Rapide', 'Très rapide'][i]!, html: ic, onclick: () => (app.sfx('click'), app.setSpeed(i)) }),
   );
@@ -62,7 +65,7 @@ export function buildHud(app: App, actions: { openBuild(): void; openViews(): vo
       h('div', { class: 'stat', title: 'Habitants', html: ICON.people }, refs.pop),
       h('div', { class: 'stat', title: 'Bonheur', html: ICON.smile }, refs.happy),
       h('div', { class: 'stat utils' }, refs.power, refs.water),
-      h('div', { class: 'rci', title: 'Demande : résidentiel, commerces, industrie', testid: 'rci' }, rci.res, rci.com, rci.ind),
+      h('div', { class: 'rci', title: 'Demande : habitat (H), commerces (C), industrie (I)', testid: 'rci' }, col(rci.res, 'H'), col(rci.com, 'C'), col(rci.ind, 'I')),
     ),
     h('div', { class: 'speeds' }, ...speeds, h('button', { class: 'menu-btn', testid: 'menu', title: 'Menu', html: ICON.menu, onclick: actions.openMenu })),
   );
@@ -103,7 +106,7 @@ export function buildHud(app: App, actions: { openBuild(): void; openViews(): vo
   const goals = h('aside', { class: 'goals', testid: 'goals' }, h('button', { class: 'goals-head', onclick: actions.toggleGoals }, h('span', { html: ICON.goals }), goalsTitle), goalsList);
   const hint = h('div', { class: 'hint', testid: 'hint' });
   const root = h('div', { class: 'hud' }, top, goals, hint, dock);
-  return { root, ...refs, rci, speeds, tools, goals, goalsList, goalsTitle, hint };
+  return { root, top, ...refs, rci, speeds, tools, goals, goalsList, goalsTitle, hint };
 }
 
 export function updateHud(app: App, r: HudRefs): void {
