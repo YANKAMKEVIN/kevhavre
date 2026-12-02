@@ -79,3 +79,32 @@ export function textesPeuLisibles(min = 4.5) {
   }
   return faibles;
 }
+
+/**
+ * Textes visibles qui se chevauchent (écart 3 du comparatif top 10 : aucun leader ne laisse un bouton
+ * passer sur une carte). Un élément et son ancêtre ne comptent pas.
+ */
+export function textesSuperposes(tol = 4) {
+  const vis = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    let op = 1;
+    for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+    if (op < 0.05) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) continue;
+    vis.push({ el, r, t: el.textContent.trim().slice(0, 30) });
+  }
+  const out = [];
+  for (let i = 0; i < vis.length; i++)
+    for (let j = i + 1; j < vis.length; j++) {
+      const a = vis[i], b = vis[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > tol && h > tol) out.push(`« ${a.t} » sur « ${b.t} »`);
+    }
+  return out;
+}

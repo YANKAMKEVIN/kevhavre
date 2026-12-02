@@ -6,7 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { petitesCibles, textesPeuLisibles } from './mesures.mjs';
+import { petitesCibles, textesPeuLisibles, textesSuperposes } from './mesures.mjs';
 import { ROOT, serveur } from './serveur.mjs';
 
 const out = join(ROOT, 'e2e', 'out');
@@ -218,10 +218,29 @@ async function telephone(w, h) {
   await ctx.close();
 }
 
+/** Téléphone couché (écart 3 du comparatif) : à la fondation, aucun texte n'en recouvre un autre. */
+async function couche(w, h) {
+  step(`téléphone couché ${w} × ${h}`);
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'no-preference' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  await page.goto(server.url);
+  await stable(page, '[data-testid=title] .principal');
+  await page.tap('[data-testid=title] .principal');
+  const depart = await stable(page, '[data-testid=start]');
+  await pose(page);
+  check(depart.bas <= h && depart.y >= 0, `couché : « Poser la première pierre » visible sans défiler`);
+  const dessus = await page.evaluate(textesSuperposes);
+  check(dessus.length === 0, `couché : aucun texte superposé à la fondation${dessus.length ? ` (${dessus.slice(0, 4).join(', ')})` : ''}`);
+  await page.screenshot({ path: join(out, `grille-couche-${w}-fondation.png`) });
+  await ctx.close();
+}
+
 try {
   const t0 = Date.now();
   await telephone(412, 915);
   await telephone(360, 640);
+  await couche(844, 390);
   check(errors.length === 0, `aucune erreur dans la page${errors.length ? ` :\n${errors.join('\n')}` : ''}`);
   console.log(echecs ? `✘ grille : ${echecs} point(s) sous la barre` : `✔ grille tenue sur les deux téléphones en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (echecs) process.exitCode = 1;
