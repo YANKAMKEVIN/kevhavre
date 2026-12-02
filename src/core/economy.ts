@@ -131,7 +131,7 @@ export function closeMonth(w: World): void {
   if (b.income - b.expenses > 0) w.s.stats.monthsPositive++;
   w.s.history.push({ pop: w.stats.pop, money: Math.round(w.s.money), income: b.income, expenses: b.expenses, happy: w.stats.happy });
   if (w.s.history.length > 240) w.s.history.splice(0, w.s.history.length - 240);
-  if (w.s.money < 0) w.log(`Les caisses sont vides (${Math.round(w.s.money)} ƒ). Montez les impôts, empruntez ou réduisez les dépenses.`, 'alerte');
+  if (w.s.money < 0) w.log(`Les caisses sont vides (${Math.round(w.s.money)} ƒ). Monte les impôts, emprunte ou réduis les dépenses.`, 'alerte');
 }
 
 export const LOAN_AMOUNT = 15000;

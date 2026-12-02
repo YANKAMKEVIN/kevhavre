@@ -197,10 +197,10 @@ export class Ui {
     this.inspect(null);
     const t = this.app.tool;
     const msg =
-      t.kind === 'road' ? 'Glissez pour tracer une route (les ponts franchissent les hauts-fonds)' :
-      t.kind === 'zone' ? 'Glissez pour zoner un rectangle le long d’une route' :
-      t.kind === 'bulldoze' ? 'Glissez sur ce que vous voulez démolir' :
-      t.kind === 'build' ? `${BUILDINGS[t.type].name} : touchez la carte pour le poser` : '';
+      t.kind === 'road' ? 'Glisse pour tracer une route (les ponts franchissent les hauts-fonds)' :
+      t.kind === 'zone' ? 'Glisse pour zoner un rectangle le long d’une route' :
+      t.kind === 'bulldoze' ? 'Glisse sur ce que tu veux démolir' :
+      t.kind === 'build' ? `${BUILDINGS[t.type].name} : touche la carte pour le poser` : '';
     this.hint(msg, true);
     this.update();
   }

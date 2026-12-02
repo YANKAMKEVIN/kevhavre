@@ -1,5 +1,5 @@
 // Grille tirée du top 10 mobile, mesurée sur deux téléphones debout (412 × 915 et 360 × 640) :
-// un seul gros bouton sous le pouce à l'accueil, deux touchers avant de jouer, premier geste guidé
+// un seul gros bouton sous le pouce à l'accueil, un seul toucher avant de jouer, premier geste guidé
 // par une main fantôme (et fait en moins de 10 s), cibles d'au moins 44 px, textes à 4,5:1,
 // carte postale qui arrive en file et finit sur la prochaine récompense.
 // Usage : npm run build && npm run e2e:grille   (captures dans e2e/out/grille-*.png)
@@ -94,19 +94,23 @@ async function telephone(w, h) {
   await lisible(page, 'accueil');
   await page.screenshot({ path: join(out, `grille-${w}-1-accueil.png`) });
 
-  // Deux touchers avant de jouer : « Fonder ma ville », puis « Poser la première pierre » (à l'écran sans défiler).
-  let touchers = 0;
-  await page.tap('[data-testid=title] .principal');
-  touchers++;
+  // Le formulaire reste à portée (« Choisir mon site », discret) : son bouton est à l'écran sans défiler.
+  await page.tap('[data-testid=new-game]');
   const depart = await stable(page, '[data-testid=start]');
   check(depart.bas <= h && depart.y >= 0, `« Poser la première pierre » visible sans défiler (bas à ${Math.round(depart.bas)} px sur ${h})`);
   check(depart.w >= 240 && depart.h >= 52, `bouton de fondation : ${Math.round(depart.w)} × ${Math.round(depart.h)} px (au moins 240 × 52)`);
   await lisible(page, 'fondation');
   await page.screenshot({ path: join(out, `grille-${w}-2-fondation.png`) });
-  await page.tap('[data-testid=start]');
+  await page.tap('[data-testid=newgame-back]');
+  await stable(page, '[data-testid=title] .principal');
+
+  // Un seul toucher avant de jouer : « Fonder ma ville » pose la ville sur le delta, en difficulté prévue.
+  let touchers = 0;
+  await page.tap('[data-testid=title] .principal');
   touchers++;
   await page.waitForSelector('[data-testid=dock]');
-  check(touchers === 2 && (await kev(page, () => window.__kevhavre.app.screen)) === 'game', `${touchers} touchers entre l’accueil et la carte (2 au plus)`);
+  check(touchers === 1 && (await kev(page, () => window.__kevhavre.app.screen)) === 'game', `${touchers} toucher entre l’accueil et la carte (1 attendu)`);
+  check((await kev(page, () => window.__kevhavre.world.s.difficulty)) === 'normal', 'ville fondée en difficulté prévue (Équilibrée)');
 
   // Premier geste guidé : la main désigne « Route », éclairé ; le reste est assombri.
   await page.waitForSelector('.guide[data-step=outil] [data-testid=main-guide]');
@@ -226,7 +230,7 @@ async function couche(w, h) {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   await page.goto(server.url);
   await stable(page, '[data-testid=title] .principal');
-  await page.tap('[data-testid=title] .principal');
+  await page.tap('[data-testid=new-game]');
   const depart = await stable(page, '[data-testid=start]');
   await pose(page);
   check(depart.bas <= h && depart.y >= 0, `couché : « Poser la première pierre » visible sans défiler`);

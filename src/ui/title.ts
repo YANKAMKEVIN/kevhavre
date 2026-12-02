@@ -1,6 +1,7 @@
 import { Terrain } from '../core/constants';
 import { generateTerrain, MAPS } from '../core/mapgen';
 import type { Difficulty, MapId } from '../core/state';
+import type { NewGameOptions } from '../core/sim';
 import { CHAPTERS } from '../data/chapters';
 import type { App } from '../game/app';
 import { h, fmt } from './dom';
@@ -8,13 +9,19 @@ import { dateLabel } from './hud';
 
 const CITY_NAMES = ['Kevhavre', 'Port-Lumière', 'Belcanal', 'Saint-Delta', 'Mirabelle-sur-Mer', 'Azurine', 'Clairport', 'Villeflot'];
 
+/** Ville fondée sans formulaire : le delta, la difficulté prévue (Équilibrée), un nom de ville tiré au sort. */
+export function defaultFoundation(random: () => number = Math.random): NewGameOptions {
+  return { seed: Math.floor(random() * 1e6), mapId: 'delta', difficulty: 'normal', cityName: CITY_NAMES[Math.floor(random() * CITY_NAMES.length)]! };
+}
+
 export function titleScreen(app: App, actions: { newGame(): void; load(): void; options(): void }): HTMLElement {
   const auto = app.slots().find((s) => s.slot === 'auto')?.info;
   const resume = auto ? `${auto.city} · ${CHAPTERS[auto.chapter]?.rank ?? ''} · ${fmt(auto.pop)} hab. · ${dateLabel(auto.day)}` : '';
-  // Un seul gros bouton, sous le pouce : reprendre la ville en cours, sinon en fonder une.
+  // Un seul gros bouton, sous le pouce : reprendre la ville en cours, sinon en fonder une en un toucher
+  // (le delta, difficulté prévue). Le choix du site reste à côté, en bouton discret.
   const main = auto
     ? h('button', { class: 'btn big principal', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Continuer'), h('small', {}, resume))
-    : h('button', { class: 'btn big principal', testid: 'new-game', onclick: actions.newGame }, 'Fonder ma ville');
+    : h('button', { class: 'btn big principal', testid: 'found-now', onclick: () => app.startNew(defaultFoundation()) }, 'Fonder ma ville');
   return h(
     'div',
     { class: 'title-screen home', testid: 'title' },
@@ -23,13 +30,13 @@ export function titleScreen(app: App, actions: { newGame(): void; load(): void; 
       { class: 'title-card' },
       h('p', { class: 'kicker' }, 'Un city builder des canaux'),
       h('h1', {}, 'Kev', h('em', {}, 'havre')),
-      h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare : bâtissez une métropole sur le delta.'),
+      h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare : bâtis une métropole sur le delta.'),
     ),
     h('div', { class: 'title-main' }, main),
     h(
       'div',
       { class: 'title-more' },
-      auto ? h('button', { class: 'btn quiet', testid: 'new-game', onclick: actions.newGame }, 'Nouvelle ville') : null,
+      h('button', { class: 'btn quiet', testid: 'new-game', onclick: actions.newGame }, auto ? 'Nouvelle ville' : 'Choisir mon site'),
       h('button', { class: 'btn quiet', testid: 'load-game', onclick: actions.load }, 'Charger'),
       h('button', { class: 'btn quiet', testid: 'title-options', onclick: actions.options }, 'Options'),
     ),
@@ -56,10 +63,11 @@ function drawMapPreview(c: HTMLCanvasElement, mapId: MapId, seed: number): void 
 }
 
 export function newGameScreen(app: App, onBack: () => void): HTMLElement {
-  let map: MapId = 'delta';
-  let diff: Difficulty = 'normal';
-  const seed = Math.floor(Math.random() * 1e6);
-  const name = h('input', { type: 'text', maxlength: 28, value: CITY_NAMES[Math.floor(Math.random() * CITY_NAMES.length)]!, testid: 'city-name', 'aria-label': 'Nom de la ville' });
+  const base = defaultFoundation();
+  let map: MapId = base.mapId;
+  let diff: Difficulty = base.difficulty;
+  const seed = base.seed;
+  const name = h('input', { type: 'text', maxlength: 28, value: base.cityName, testid: 'city-name', 'aria-label': 'Nom de la ville' });
   const mapBtns = MAPS.map((m) => {
     const c = h('canvas', { width: 256, height: 136 });
     drawMapPreview(c, m.id, seed);
