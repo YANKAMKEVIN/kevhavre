@@ -12,7 +12,7 @@ export const RANK_TITLES = [
   'Les cloches sonnent',
   'Jour de fête sur les quais',
   'La cité s’éveille',
-  'Vos habitants applaudissent',
+  'Tes habitants applaudissent',
   'Un cap est franchi',
   'Le delta s’illumine',
   'Bravo, bâtisseur !',

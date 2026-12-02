@@ -28,7 +28,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'Les premières maisons',
     rank: 'Hameau',
-    intro: 'Le delta est vierge. Tracez une route, zonez quelques maisons, et donnez-leur de l’électricité et de l’eau : elles circulent par les routes.',
+    intro: 'Le delta est vierge. Trace une route, zone quelques maisons, et donne-leur de l’électricité et de l’eau : elles circulent par les routes.',
     postcard: 'art/chapitre1.webp',
     objectives: [
       has('eolienne', 'Faire tourner une éolienne'),
@@ -53,7 +53,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'Le bourg et son port',
     rank: 'Bourg',
-    intro: 'Kevhavre devient un bourg. Ouvrez-le sur la mer avec un port de commerce et soignez vos habitants.',
+    intro: 'Kevhavre devient un bourg. Ouvre-le sur la mer avec un port de commerce et soigne tes habitants.',
     postcard: 'art/chapitre3.webp',
     objectives: [
       has('port', 'Ouvrir le port de commerce'),
@@ -65,7 +65,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'La ville des savoirs',
     rank: 'Ville',
-    intro: 'Une vraie ville, avec ses étudiants et ses musées. Gardez l’air respirable : la fumée fait fuir les familles.',
+    intro: 'Une vraie ville, avec ses étudiants et ses musées. Garde l’air respirable : la fumée fait fuir les familles.',
     postcard: 'art/chapitre4.webp',
     objectives: [
       has('universite', 'Fonder l’université'),
@@ -78,7 +78,7 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     title: 'Les lumières de la cité',
     rank: 'Cité',
-    intro: 'Kevhavre brille dans tout le pays. Offrez-lui ses monuments : l’Opéra et la Grande Roue.',
+    intro: 'Kevhavre brille dans tout le pays. Offre-lui ses monuments : l’Opéra et la Grande Roue.',
     postcard: 'art/chapitre5.webp',
     objectives: [
       has('opera', 'Inaugurer l’Opéra'),

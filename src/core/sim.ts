@@ -48,7 +48,7 @@ export function newGame(o: NewGameOptions): World {
     rng: new Rng(o.seed ^ 0x5bd1e995).getState(),
   };
   const w = new World(state);
-  w.log(`Fondation de ${state.cityName}. Le delta n’attend plus que vous.`, 'chapitre');
+  w.log(`Fondation de ${state.cityName}. Le delta n’attend plus que toi.`, 'chapitre');
   refresh(w);
   return w;
 }

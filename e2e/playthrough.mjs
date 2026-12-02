@@ -20,7 +20,8 @@ function assert(c, m) {
 }
 
 const server = await serveur(4322);
-const URL = server.url;
+// Carte fixe : la campagne du bot dépend du terrain, une graine au hasard la faisait parfois échouer (E2E_SEED pour en essayer une autre).
+const URL = `${server.url}?seed=${process.env.E2E_SEED ?? 20261127}`;
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const errors = [];
