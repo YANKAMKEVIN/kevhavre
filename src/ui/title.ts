@@ -9,9 +9,14 @@ import { dateLabel } from './hud';
 
 const CITY_NAMES = ['Kevhavre', 'Port-Lumière', 'Belcanal', 'Saint-Delta', 'Mirabelle-sur-Mer', 'Azurine', 'Clairport', 'Villeflot'];
 
-/** Ville fondée sans formulaire : le delta, la difficulté prévue (Équilibrée), un nom de ville tiré au sort. */
-export function defaultFoundation(random: () => number = Math.random): NewGameOptions {
-  return { seed: Math.floor(random() * 1e6), mapId: 'delta', difficulty: 'normal', cityName: CITY_NAMES[Math.floor(random() * CITY_NAMES.length)]! };
+/**
+ * Ville fondée sans formulaire : le delta, la difficulté prévue (Équilibrée), un nom de ville tiré au sort.
+ * C'est aussi ce que le formulaire propose d'emblée. `?seed=…` dans l'adresse fixe la carte (parcours reproductibles).
+ */
+export function defaultFoundation(random: () => number = Math.random, search: string = typeof location === 'undefined' ? '' : location.search): NewGameOptions {
+  const forced = Number(new URLSearchParams(search).get('seed'));
+  const seed = Number.isInteger(forced) && forced > 0 ? forced : Math.floor(random() * 1e6);
+  return { seed, mapId: 'delta', difficulty: 'normal', cityName: CITY_NAMES[Math.floor(random() * CITY_NAMES.length)]! };
 }
 
 export function titleScreen(app: App, actions: { newGame(): void; load(): void; options(): void }): HTMLElement {
