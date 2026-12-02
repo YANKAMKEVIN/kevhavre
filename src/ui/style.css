@@ -350,3 +350,12 @@ input[type=range] { width: 100%; accent-color: var(--terracotta); height: 28px; 
   .found-go .btn.big { font-size: 18px; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Téléphone couché : le bouton collé en bas passait sur les cartes des sites. Il monte dans l'en-tête,
+   à côté de « Retour », visible dès l'arrivée et sans rien recouvrir. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .title-card.wide { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; }
+  .title-card.wide > * { grid-column: 1 / -1; }
+  .title-card.wide > .found-head { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+  .title-card.wide > .row.found-go { grid-column: 2; grid-row: 1; position: static; margin: 0 0 8px; padding: 0; box-shadow: none; background: none; }
+  .found-go .btn.big { min-height: 52px; }
+}
