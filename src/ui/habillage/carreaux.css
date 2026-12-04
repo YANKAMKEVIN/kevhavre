@@ -1,0 +1,28 @@
+/* Les carreaux de Delft : le dock d'outils est un rang de carreaux scellés (joint gris, émail blanc,
+   pictogramme au bleu de cobalt). L'outil en main est le carreau retourné : bleu plein, dessin blanc. */
+.dock { background: var(--paper-solid); border: 1.5px solid var(--ink); border-radius: 3px; box-shadow: var(--shadow); }
+.tool { position: relative; color: var(--ink); }
+.tool svg { background-size: 11px 11px; color: var(--delft); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(45, 95, 154, .18), 0 0 0 1px rgba(42, 42, 42, .6); }
+.tool:hover svg { background-color: #eef3f9; }
+.tool.z-res svg { color: #3f9c4e; } .tool.z-com svg { color: #2f7fc4; } .tool.z-ind svg { color: #d0861f; }
+.tool.on svg { background-color: var(--delft); background-image: var(--coins-blanc); color: var(--faience); box-shadow: inset 0 2px 4px rgba(8, 22, 46, .55), 0 0 0 1px rgba(42, 42, 42, .6); }
+.tool.on span { color: var(--delft-ink); box-shadow: inset 0 -2px 0 var(--delft); }
+.tool.accent svg { background-image: var(--coins-brique); color: var(--terracotta-ink); }
+.tool.accent.on svg { background-color: var(--terracotta-ink); background-image: var(--coins-blanc); color: #fff; }
+/* L'outil que le tutoriel désigne : un liseré brique qui respire autour du carreau (opacité seule). */
+.tool.pulse::after { content: ''; position: absolute; left: 50%; top: 0; width: 48px; height: 48px; margin-left: -24px; border: 3px solid var(--terracotta); opacity: 0; animation: pulse 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes pulse { 50% { opacity: 1; } }
+
+/* Vitesses et menu : la même faïence, en petits carreaux. */
+.speed { background: var(--faience); color: var(--delft-ink); box-shadow: inset 0 0 0 1px rgba(45, 95, 154, .55); }
+.speed.on { background: var(--delft); color: var(--faience); box-shadow: inset 0 2px 4px rgba(8, 22, 46, .5); }
+.menu-btn { color: var(--delft-ink); box-shadow: inset 0 0 0 1.5px var(--delft); background-size: 11px 11px; }
+.x { background: var(--faience); color: var(--delft-ink); box-shadow: inset 0 0 0 1.5px var(--delft); }
+.x:hover { background: #f0f4f9; }
+
+/* Tiroir des bâtiments : onglets de registre, un carreau par bâtiment. */
+.tabs button { background: var(--paper-2); color: var(--ink); border: 1px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.tabs button.on { background: var(--delft); color: var(--faience); }
+.bcard { box-shadow: inset 0 0 0 1px rgba(45, 95, 154, .6), 0 2px 0 rgba(36, 80, 127, .3); }
+.bcard:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--terracotta), 0 2px 0 rgba(36, 80, 127, .3); }
+.bcard.locked, .bcard.built { background-color: #e6dfcf; background-image: none; box-shadow: inset 0 0 0 1px var(--rule); }

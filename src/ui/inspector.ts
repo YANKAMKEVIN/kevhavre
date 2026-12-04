@@ -1,9 +1,10 @@
 import { bulldozeRect } from '../core/commands';
-import { Terrain, Zone } from '../core/constants';
+import { MAP_SIZE, Terrain, Zone } from '../core/constants';
 import { levelRequirement } from '../core/growth';
 import type { Building } from '../core/state';
 import { BUILDINGS, isZoneType, ZONE_NAMES, ZONE_OF, ZONE_STATS } from '../data/buildings';
 import type { App } from '../game/app';
+import { referenceParcelle } from './cadastre';
 import { h, fmt } from './dom';
 import { ICON } from './icons';
 
@@ -87,7 +88,7 @@ export function inspectorPanel(app: App, b: Building | null, x: number, y: numbe
   return h(
     'aside',
     { class: 'inspector open', testid: 'panel' },
-    h('header', {}, h('div', {}, h('h3', {}, title), sub ? h('p', {}, sub) : null), h('button', { class: 'x', testid: 'panel-close', html: ICON.close, onclick: close })),
+    h('header', {}, h('div', {}, h('p', { class: 'kicker' }, referenceParcelle(x, y, MAP_SIZE)), h('h3', {}, title), sub ? h('p', {}, sub) : null), h('button', { class: 'x', testid: 'panel-close', html: ICON.close, onclick: close })),
     h('div', { class: 'rows' }, ...rows),
     demolish,
   );
