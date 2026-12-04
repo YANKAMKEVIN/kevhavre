@@ -16,17 +16,17 @@ const DEFICIENCIES: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie']
 
 describe('palette : lisibilité', () => {
   const paper = token('paper-solid');
-  // Les panneaux sont du papier à 94 % posé sur la carte : le pire cas est une carte noire (nuit).
-  const paperOnNight = over(paper, 0.94, [0, 0, 0]);
+  // Les panneaux sont du papier à 96 % posé sur la carte : le pire cas est une carte noire (nuit).
+  const paperOnNight = over(paper, 0.96, [0, 0, 0]);
 
   it('les encres tiennent 4,5:1 sur le papier, même translucide au-dessus d’une carte sombre', () => {
-    expect(css).toMatch(/--paper: rgba\(251, 246, 234, 0\.94\)/);
-    for (const fg of ['ink', 'ink-2', 'terracotta-ink', 'teal-ink', 'pos', 'neg'] as const) {
+    expect(css).toMatch(/--paper: rgba\(245, 239, 224, 0\.96\)/);
+    for (const fg of ['ink', 'ink-2', 'terracotta-ink', 'delft', 'delft-ink', 'pos', 'neg'] as const) {
       expect(contrast(token(fg), paper), `${fg} sur le papier`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token(fg), paperOnNight), `${fg} sur le papier translucide`).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('papier crème et encre marine, jamais blanc pur ni noir pur', () => {
+  it('papier de plan et encre de Chine, jamais blanc pur ni noir pur', () => {
     expect(css).not.toMatch(/--paper-solid:\s*#fff(fff)?\b/i);
     expect(css).not.toMatch(/--ink:\s*#000(000)?\b/i);
   });
@@ -39,9 +39,15 @@ describe('palette : lisibilité', () => {
     expect(rule).toContain('text-shadow');
     expect(css).toMatch(/\.btn \{[^}]*font-weight: 700/);
   });
-  it('l’or et le papier restent lisibles sur l’encre (rang, vitesse active, conseil)', () => {
-    expect(contrast(token('gold'), token('ink'))).toBeGreaterThanOrEqual(4.5);
+  it('la faïence reste lisible sur le bleu de Delft et sur la brique (carreau en main, vitesse active, cote, coche)', () => {
+    const faience = token('faience');
+    for (const fond of ['delft', 'delft-ink', 'terracotta-ink', 'neg'] as const) expect(contrast(faience, token(fond)), `faïence sur ${fond}`).toBeGreaterThanOrEqual(4.5);
     expect(contrast(paper, token('ink'))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('les encres tiennent aussi sur la faïence et sur le calque bleu de la note du géomètre', () => {
+    for (const fg of ['ink', 'ink-2', 'delft-ink', 'terracotta-ink'] as const) expect(contrast(token(fg), token('faience')), `${fg} sur la faïence`).toBeGreaterThanOrEqual(4.5);
+    const note = css.match(/\.tuto-card \{[^}]*color: (#[0-9a-f]{6})/i)![1]!;
+    for (const fg of [hex(note), token('delft-ink')]) expect(contrast(fg, token('delft-pale'))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

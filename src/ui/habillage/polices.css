@@ -1,0 +1,4 @@
+/* Zilla Slab (Mozilla, licence OFL 1.1, voir polices/OFL-ZillaSlab.txt) : la mécane des cartouches de plan.
+   Sous-ensemble latin embarqué dans le dépôt : aucun appel réseau, le jeu tourne hors ligne. */
+@font-face { font-family: 'Zilla Slab'; font-style: normal; font-weight: 600; font-display: swap; src: url('./polices/zilla-slab-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zilla Slab'; font-style: normal; font-weight: 700; font-display: swap; src: url('./polices/zilla-slab-latin-700-normal.woff2') format('woff2'); }

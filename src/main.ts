@@ -1,8 +1,10 @@
-import '@fontsource/fraunces/600.css';
-import '@fontsource/fraunces/600-italic.css';
+import './ui/habillage/polices.css';
 import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/700.css';
 import './ui/style.css';
+import './ui/habillage/matiere.css';
+import './ui/habillage/titre.css';
+import './ui/habillage/carreaux.css';
 import { App } from './game/app';
 import { Bot } from './core/bot';
 import { starterPlan, summary } from './game/debug';

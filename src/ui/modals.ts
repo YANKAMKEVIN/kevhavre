@@ -115,14 +115,14 @@ function drawChart(c: HTMLCanvasElement, app: App): void {
   const hist = app.world.s.history.slice(-60);
   ctx.clearRect(0, 0, c.width, c.height);
   if (hist.length < 2) {
-    ctx.fillStyle = '#7a6f60';
+    ctx.fillStyle = '#5c554a';
     ctx.font = '14px Manrope, sans-serif';
     ctx.fillText('L’historique apparaîtra au fil des mois.', 16, 80);
     return;
   }
   const series: [string, (r: (typeof hist)[number]) => number][] = [
-    ['#2e8e89', (r) => r.pop],
-    ['#c8613f', (r) => r.money],
+    ['#2d5f9a', (r) => r.pop],
+    ['#b5523a', (r) => r.money],
   ];
   for (const [col, f] of series) {
     const vals = hist.map(f);
@@ -140,9 +140,9 @@ function drawChart(c: HTMLCanvasElement, app: App): void {
     ctx.stroke();
   }
   ctx.font = '13px Manrope, sans-serif';
-  ctx.fillStyle = '#2e8e89';
+  ctx.fillStyle = '#24507f';
   ctx.fillText('Habitants', 14, 16);
-  ctx.fillStyle = '#c8613f';
+  ctx.fillStyle = '#983f28';
   ctx.fillText('Trésorerie', 100, 16);
 }
 

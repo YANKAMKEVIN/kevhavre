@@ -32,9 +32,9 @@ try {
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   check(await page.evaluate(() => window.__kevhavre.world.s.buildings.length > 20), 'la ville de démonstration vit derrière le titre');
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['600 20px Fraunces', '700 20px Manrope'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['700 20px "Zilla Slab"', '600 20px "Zilla Slab"', '700 20px Manrope'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Fraunces', 'Manrope'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Zilla Slab', 'Manrope'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
@@ -154,11 +154,11 @@ try {
   await shot('6-paysage');
   await rotate(page, 0);
 
-  // Retour au titre depuis le menu, « Continuer » proposé, puis sortie par le bouton retour.
+  // Retour au titre depuis le menu, « Rouvrir le plan » proposé, puis sortie par le bouton retour.
   if (!(await page.evaluate(menuOuvert))) await tapOn(page, '[data-testid=menu]');
   await tapOn(page, '[data-testid=to-title]');
   await until(page, 'retour au titre depuis le menu', () => window.__kevhavre.app.screen === 'title' && !!document.querySelector('[data-testid=title]'), 30000);
-  check(await page.evaluate(() => !!document.querySelector('[data-testid=continue]')), 'au titre : « Continuer » reprend la ville sauvegardée');
+  check(await page.evaluate(() => !!document.querySelector('[data-testid=continue]')), 'au titre : « Rouvrir le plan » reprend la ville sauvegardée');
   await sleep(800);
   await back();
   await sleep(2500);

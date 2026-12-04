@@ -90,6 +90,16 @@ async function telephone(w, h) {
   check(centre >= 72 && centre <= 79, `bouton principal centré à ${centre.toFixed(1)} % de la hauteur (entre 72 et 79 %)`);
   check((await page.locator('[data-testid=title] .btn.big').count()) === 1, 'un seul gros bouton à l’accueil, une seule couleur d’action');
   check((await page.locator('[data-testid=title] .principal').innerText()).startsWith('Fonder ma ville'), 'nouveau joueur : le bouton dit « Fonder ma ville »');
+  // Habillage « cadastre » : la police du titre est bien celle embarquée, la légende se touche (48 px), le décor ne prend rien.
+  await page.evaluate(() => document.fonts.ready);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid=title] h1')).fontFamily.includes('Zilla Slab') && document.fonts.check('700 40px "Zilla Slab"') && [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Zilla Slab' && f.status === 'loaded')), 'titre en Zilla Slab, police embarquée chargée');
+  const cles = await page.evaluate(() => [...document.querySelectorAll('[data-testid=title] .cle')].map((b) => { const r = b.getBoundingClientRect(); return { h: r.height, d: r.right, t: b.textContent }; }));
+  check(cles.length === 3 && cles.every((c) => c.h >= 48 && c.d <= w), `légende : trois entrées d’au moins 48 px, toutes à l’écran (${cles.map((c) => `${c.t} ${Math.round(c.h)}`).join(', ')})`);
+  check(await page.evaluate(() => [...document.querySelectorAll('[data-testid=title] .cle')].every((b) => { const r = b.querySelector('.pastille').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === b; })), 'toucher la trame d’une entrée de légende, c’est toucher son bouton');
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('.rose-aiguille')).animationName === 'boussole'), 'l’aiguille de la rose des vents oscille');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('.rose-aiguille')).animationName === 'none'), 'mouvement réduit : l’aiguille s’arrête');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'accueil sans débordement');
   await lisible(page, 'accueil');
   await page.screenshot({ path: join(out, `grille-${w}-1-accueil.png`) });
@@ -203,14 +213,15 @@ async function telephone(w, h) {
   await page.tap('[data-testid=chapter-go]');
   await page.waitForSelector('[data-testid=modal-chapter]', { state: 'detached' });
 
-  // Au retour : « Continuer » devient le gros bouton, et la main ne revient plus.
+  // Au retour : « Rouvrir le plan » devient le gros bouton, et la main ne revient plus.
   await kev(page, () => window.__kevhavre.app.saveTo('auto'));
   await page.reload();
   await page.waitForSelector('[data-testid=title] .principal');
   const retour = await stable(page, '[data-testid=title] .principal');
   const centre2 = ((retour.y + retour.h / 2) / h) * 100;
-  check((await page.locator('[data-testid=title] .btn.big').count()) === 1 && (await page.getAttribute('[data-testid=title] .principal', 'data-testid')) === 'continue', 'avec une ville sauvegardée : « Continuer » est le seul gros bouton');
-  check(centre2 >= 72 && centre2 <= 79 && retour.w >= 240 && retour.h >= 52, `« Continuer » : ${Math.round(retour.w)} × ${Math.round(retour.h)} px à ${centre2.toFixed(1)} %`);
+  check((await page.locator('[data-testid=title] .btn.big').count()) === 1 && (await page.getAttribute('[data-testid=title] .principal', 'data-testid')) === 'continue', 'avec une ville sauvegardée : « Rouvrir le plan » est le seul gros bouton');
+  check((await page.locator('[data-testid=title] .principal').innerText()).startsWith('Rouvrir le plan'), 'ville sauvegardée : le bouton dit « Rouvrir le plan »');
+  check(centre2 >= 72 && centre2 <= 79 && retour.w >= 240 && retour.h >= 52, `« Rouvrir le plan » : ${Math.round(retour.w)} × ${Math.round(retour.h)} px à ${centre2.toFixed(1)} %`);
   await lisible(page, 'accueil au retour');
   await page.screenshot({ path: join(out, `grille-${w}-6-retour.png`) });
   await page.tap('[data-testid=new-game]');

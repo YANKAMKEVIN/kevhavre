@@ -2,7 +2,7 @@ import { h } from './dom';
 
 /** Main fantôme (index tendu), dessinée dans le style des pictogrammes du jeu. Le bout du doigt est en (22, 5). */
 const HAND =
-  '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M19 27V8.5a3 3 0 016 0V20l10 2.3a4 4 0 013 4.6L36.5 37a6 6 0 01-6 5H24a6 6 0 01-4.6-2.2L11.2 30.3a3 3 0 014.4-4z" fill="#fbf6ea" stroke="#26364d" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 21v6M30 22.5v5" stroke="#26364d" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></svg>';
+  '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M19 27V8.5a3 3 0 016 0V20l10 2.3a4 4 0 013 4.6L36.5 37a6 6 0 01-6 5H24a6 6 0 01-4.6-2.2L11.2 30.3a3 3 0 014.4-4z" fill="#f5efe0" stroke="#2a2a2a" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 21v6M30 22.5v5" stroke="#2a2a2a" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></svg>';
 /** Position du bout du doigt dans le dessin, en px affichés (56 px pour 48 unités). */
 const TIP = { x: (22 * 56) / 48, y: (5 * 56) / 48 };
 

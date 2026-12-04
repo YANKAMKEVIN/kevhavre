@@ -361,7 +361,7 @@ export class Ui {
       });
       const m = this.modalLayer.querySelector('[data-id="saves"] .modal');
       if (m) m.lastElementChild?.replaceWith(body);
-      else this.open('saves', mode === 'save' ? 'Sauvegardes' : 'Charger une partie', body, 'compact');
+      else this.open('saves', mode === 'save' ? 'Sauvegardes' : 'Archives : charger une partie', body, 'compact');
     };
     render();
   }
