@@ -5,9 +5,9 @@ Fondez un hameau au bord de l'eau, tracez routes et ponts, zonez habitations, co
 et ateliers, amenez l'électricité et l'eau, équilibrez le budget, et faites grandir votre
 cité rang après rang jusqu'à la Métropole et l'allumage du Grand Phare.
 
-Direction artistique « Riviera art déco » : papier crème, encre marine, terre cuite,
-turquoise et or. Tous les bâtiments sont peints procéduralement (aucune image externe),
-avec cycle jour/nuit, fumées, voitures, incendies et faisceau du phare.
+Les bâtiments sont peints procéduralement (aucune image externe), avec cycle jour/nuit,
+fumées, voitures, incendies et faisceau du phare. L'interface, elle, est celle d'un géomètre :
+« Cadastre et carreaux de Delft » (voir plus bas).
 
 ## Jouer
 
@@ -63,7 +63,7 @@ open ios/App/App.xcodeproj
 | --- | --- |
 | `npm run typecheck` | TypeScript strict |
 | `npm run lint` | ESLint (fichiers ≤ 650 lignes, pas de fichier-dieu) |
-| `npm test` | 76 tests Vitest, dont 3 campagnes complètes jouées par le bot jusqu'à la victoire, le premier geste guidé, les félicitations et la palette (contrastes, daltonisme) |
+| `npm test` | 105 tests Vitest, dont 3 campagnes complètes jouées par le bot jusqu'à la victoire, le premier geste guidé, les félicitations et la palette (contrastes, daltonisme) |
 | `npm run e2e` | Parcours Playwright complet : titre, construction à la souris, budget, vues, sauvegarde, victoire, nuit, rechargement, puis téléphone tactile. Captures dans `e2e/out/` |
 | `npm run e2e:grille` | La grille seule (`e2e/grille.mjs`), sur deux téléphones debout (412 × 915 et 360 × 640). `npm run e2e` l'enchaîne après le parcours |
 | `npm run simulate` | Équilibrage : le bot joue toutes les cartes et affiche la courbe de progression |
@@ -77,12 +77,23 @@ Sur une machine partagée, `E2E_PORT=38472 npm run e2e` change le port du serveu
 
 Le jeu suit la grille tirée des jeux mobiles les plus téléchargés ; `e2e/grille.mjs` la mesure à chaque PR.
 
-- **Accueil** : un seul gros bouton sous le pouce (« Fonder ma ville », ou « Continuer » dès qu'une ville est sauvegardée), centré à 75,5 % de la hauteur, 320 × 56 px au moins. Nouvelle ville, Charger et Options passent en boutons discrets.
+- **Accueil** : un seul gros bouton sous le pouce (« Fonder ma ville », ou « Rouvrir le plan » dès qu'une ville est sauvegardée), centré à 75,5 % de la hauteur, 320 × 56 px au moins. Nouvelle ville (ou Choisir mon site), Archives et Options passent en légende de carte.
 - **Deux touchers avant de jouer** : « Fonder ma ville », puis « Poser la première pierre », toujours à l'écran même sur un petit téléphone.
 - **Premier geste guidé** : une main fantôme désigne « Route » (cible éclairée, reste assombri), puis glisse sur la carte là où tracer la première rue. Elle ne prend aucun toucher et disparaît pour de bon dès la première case de route (`guided` dans les options, format v2 ; un joueur qui a déjà une ville n'est pas guidé). Logique dans `src/core/guide.ts`, affichage dans `src/ui/guide.ts`.
 - **Cibles** : toutes les commandes font au moins 44 × 44 px (vitesses, menu, onglets, fermeture, curseurs, cases à cocher).
 - **Couleurs** : tous les textes tiennent 4,5:1, alpha composé (terre cuite et turquoise ont une variante « encre » pour le texte). Jamais la couleur seule : initiales H, C, I sous les barres de demande, un signe par zone sur la carte (toit, pastille, croix), signe ⚠ sur les alertes, « trop cher » en toutes lettres.
 - **Passage de rang et victoire** : la carte postale arrive en file (un élément toutes les 300 ms), avec un titre qui change à chaque rang, une phrase qui nomme la performance et, en dernier, le prochain rang et ce qu'il débloquera (`src/core/praise.ts`). « Au travail ! » reste disponible tout de suite.
+
+## Habillage « Cadastre et carreaux de Delft » (version 1.4.0)
+
+L'interface est un objet du monde du jeu : le plan du géomètre qui dessine la ville.
+
+- **Matière** : papier de plan (carroyage tous les 24 px, cadre à l'encre, double filet) et carreaux de faïence de Delft (émail blanc, fleurons bleus aux angles) pour les outils, vitesses et bâtiments. Motifs en SVG en ligne, sans filtre ni image (`src/ui/habillage/matiere.css`, `carreaux.css`).
+- **Lettrage** : Zilla Slab (OFL), sous-ensemble latin embarqué dans `src/ui/habillage/polices/` avec sa licence ; Manrope pour le texte courant.
+- **Boutons** : l'action principale est une parcelle bornée (brique, liseré pointillé, bornes aux quatre coins) ; les commandes secondaires du titre sont les entrées d'une légende de carte, chacune avec sa trame ; les outils sont des carreaux, l'outil en main le carreau retourné (bleu de Delft plein).
+- **Vocabulaire** : « Fonder ma ville », « Rouvrir le plan », « Poser la première pierre », « Archives » ; la fiche d'une case donne sa référence cadastrale (section, parcelle).
+- **Mouvement** : l'aiguille de la rose des vents du titre cherche le nord (rotation seule, arrêtée si le système demande moins d'animations).
+- Écran titre : la feuille n° 1 du plan cadastral, extrait parcellaire dessiné en SVG déterministe (`src/ui/cadastre.ts`), canaux au bleu de Delft, bâti en brique. Tests : `tests/habillage.test.ts`, `tests/palette.test.ts`, et `e2e/grille.mjs` (police chargée, légende ≥ 48 px, mouvement réduit).
 
 Sauvegarde versionnée (enveloppe avec somme de contrôle, migration v1 → v2, nettoyage
 des données, copie de secours `.bak`, repli en mémoire si le stockage est indisponible).
