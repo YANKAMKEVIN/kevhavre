@@ -214,12 +214,9 @@ h1, h2, h3 { font-family: var(--titre); font-weight: 700; margin: 0; }
 .modal h2 { font-size: 25px; line-height: 1.1; }
 .modal h3 { font-size: 18px; margin: 16px 0 6px; }
 .menu-list { display: grid; gap: 8px; }
-/* Les entrées du menu : des lignes de légende, chacune avec sa trame. */
+/* Les entrées du menu : des lignes de légende, chacune avec sa pastille (les mêmes SVG que la légende du titre). */
 .menu-list .btn:not(.big) { flex-direction: row; justify-content: flex-start; gap: 12px; padding-left: 14px; }
-.menu-list .btn:not(.big)::before { content: ''; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--ink); background: repeating-linear-gradient(135deg, var(--delft) 0 2px, var(--faience) 2px 5px); }
-.menu-list .btn[data-testid=open-options]::before { background: repeating-linear-gradient(90deg, var(--delft) 0 2px, var(--faience) 2px 5px); }
-.menu-list .btn[data-testid=open-help]::before { background: radial-gradient(circle at 50% 50%, var(--delft) 0 3px, var(--faience) 3.5px); }
-.menu-list .btn.ghost::before { border-style: dashed; background: none; }
+.menu-list .pastille { width: 18px; height: 18px; flex: none; }
 .views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .views button { text-align: left; padding: 9px 12px; min-height: 48px; border-radius: var(--r); background: var(--faience); box-shadow: inset 0 0 0 1px var(--rule); display: grid; gap: 2px; }
 .views button strong { font: 700 16px var(--titre); }
