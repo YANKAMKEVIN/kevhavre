@@ -15,6 +15,8 @@
 /* Les grandes feuilles portent le double filet des plans (un trait fin, cinq pixels à l'intérieur du cadre). */
 .modal, .title-card { outline: 1px solid rgba(42, 42, 42, .42); outline-offset: -5px; }
 .postcard-wrap .modal { background-color: var(--faience); }
+/* Une fenêtre posée sur la ville est opaque : rien à mélanger avec la carte qui vit dessous. */
+.modal { background-color: var(--paper-solid); }
 
 /* -------- Le carreau de faïence -------- */
 .tool svg, .bcard, .menu-btn { background-color: var(--faience); background-image: var(--coins-bleu); background-position: left 2px top 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px; background-size: 15px 15px; background-repeat: no-repeat; border-radius: 1.5px; }

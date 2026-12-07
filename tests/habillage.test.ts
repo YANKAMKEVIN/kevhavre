@@ -131,8 +131,13 @@ describe('cibles tactiles et lisibilité', () => {
 describe('mouvement : l’aiguille de la rose des vents', () => {
   it('les animations ne touchent que `transform` et `opacity`', () => {
     const images = [...css.matchAll(/@keyframes (\w+) \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)];
-    expect(images.map((m) => m[1])).toEqual(expect.arrayContaining(['boussole', 'pulse', 'fileIn']));
+    expect(images.map((m) => m[1])).toEqual(expect.arrayContaining(['boussole', 'fileIn']));
     for (const [, nom, corps] of images) for (const [, prop] of corps!.matchAll(/([a-z-]+):/g)) expect(['transform', 'opacity'], `${nom} anime ${prop}`).toContain(prop);
+  });
+  it('rien ne bouge dans le HUD en partie : l’outil désigné par le tutoriel a un liseré fixe', () => {
+    expect(regle('.tool.pulse::after')).toMatch(/border: 3px solid var\(--terracotta\)/);
+    expect(regle('.tool.pulse::after')).not.toMatch(/animation|opacity/);
+    expect(css).not.toMatch(/@keyframes pulse\b/);
   });
   it('l’aiguille oscille autour du nord et s’arrête si le joueur réduit les animations', () => {
     expect(regle('.rose-aiguille')).toMatch(/transform-origin: 24px 24px; animation: boussole \d+s ease-in-out infinite alternate/);
