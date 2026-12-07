@@ -6,6 +6,7 @@ import { BUILDINGS, CATEGORIES, PLACEABLE, type Category, type PlaceableType } f
 import { CHAPTERS } from '../data/chapters';
 import type { App } from '../game/app';
 import type { Overlay } from '../render/renderer';
+import { pastille, type Trame } from './cadastre';
 import { dateLabel } from './hud';
 import { h, money, fmt } from './dom';
 import { ICON } from './icons';
@@ -115,14 +116,14 @@ function drawChart(c: HTMLCanvasElement, app: App): void {
   const hist = app.world.s.history.slice(-60);
   ctx.clearRect(0, 0, c.width, c.height);
   if (hist.length < 2) {
-    ctx.fillStyle = '#7a6f60';
+    ctx.fillStyle = '#5c554a';
     ctx.font = '14px Manrope, sans-serif';
     ctx.fillText('L’historique apparaîtra au fil des mois.', 16, 80);
     return;
   }
   const series: [string, (r: (typeof hist)[number]) => number][] = [
-    ['#2e8e89', (r) => r.pop],
-    ['#c8613f', (r) => r.money],
+    ['#2d5f9a', (r) => r.pop],
+    ['#b5523a', (r) => r.money],
   ];
   for (const [col, f] of series) {
     const vals = hist.map(f);
@@ -140,9 +141,9 @@ function drawChart(c: HTMLCanvasElement, app: App): void {
     ctx.stroke();
   }
   ctx.font = '13px Manrope, sans-serif';
-  ctx.fillStyle = '#2e8e89';
+  ctx.fillStyle = '#24507f';
   ctx.fillText('Habitants', 14, 16);
-  ctx.fillStyle = '#c8613f';
+  ctx.fillStyle = '#983f28';
   ctx.fillText('Trésorerie', 100, 16);
 }
 
@@ -151,15 +152,22 @@ export function journalPanel(app: App): HTMLElement {
   return h('div', { class: 'journal' }, h('p', { class: 'small' }, 'La Gazette du Delta, édition du ' + dateLabel(app.world.s.day)), h('ul', {}, ...log.map((e) => h('li', { class: e.kind }, h('time', {}, dateLabel(e.day)), h('span', {}, e.text)))));
 }
 
+/** Une entrée du menu : sa pastille de légende (SVG statique), puis son libellé. */
+function entree(cls: string, trame: Trame, testid: string, label: string, onclick: () => void): HTMLElement {
+  const b = h('button', { class: cls, testid, onclick }, h('span', {}, label));
+  b.insertAdjacentHTML('afterbegin', pastille(trame));
+  return b;
+}
+
 export function menuPanel(app: App, actions: { resume(): void; saves(): void; options(): void; help(): void; title(): void }): HTMLElement {
   return h(
     'div',
     { class: 'menu-list' },
     h('button', { class: 'btn big', testid: 'resume', onclick: actions.resume }, 'Reprendre'),
-    h('button', { class: 'btn', testid: 'open-save', onclick: actions.saves }, 'Sauvegardes'),
-    h('button', { class: 'btn', testid: 'open-options', onclick: actions.options }, 'Options'),
-    h('button', { class: 'btn', testid: 'open-help', onclick: actions.help }, 'Comment jouer'),
-    h('button', { class: 'btn ghost', testid: 'to-title', onclick: actions.title }, 'Écran titre'),
+    entree('btn', 'feuille', 'open-save', 'Sauvegardes', actions.saves),
+    entree('btn', 'eau', 'open-options', 'Options', actions.options),
+    entree('btn', 'bati', 'open-help', 'Comment jouer', actions.help),
+    entree('btn ghost', 'borne', 'to-title', 'Écran titre', actions.title),
     h('p', { class: 'small' }, app.store.persistent ? 'Sauvegarde automatique tous les trois mois.' : 'Stockage bloqué : la partie ne survivra pas à la fermeture de l’onglet.'),
   );
 }

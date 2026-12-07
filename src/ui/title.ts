@@ -4,6 +4,7 @@ import type { Difficulty, MapId } from '../core/state';
 import type { NewGameOptions } from '../core/sim';
 import { CHAPTERS } from '../data/chapters';
 import type { App } from '../game/app';
+import { pastille, planSvg, ROSE } from './cadastre';
 import { h, fmt } from './dom';
 import { dateLabel } from './hud';
 
@@ -25,27 +26,44 @@ export function titleScreen(app: App, actions: { newGame(): void; load(): void; 
   // Un seul gros bouton, sous le pouce : reprendre la ville en cours, sinon en fonder une en un toucher
   // (le delta, difficulté prévue). Le choix du site reste à côté, en bouton discret.
   const main = auto
-    ? h('button', { class: 'btn big principal', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Continuer'), h('small', {}, resume))
+    ? h('button', { class: 'btn big principal', testid: 'continue', onclick: () => app.loadSlot('auto') }, h('span', {}, 'Rouvrir le plan'), h('small', {}, resume))
     : h('button', { class: 'btn big principal', testid: 'found-now', onclick: () => app.startNew(defaultFoundation()) }, 'Fonder ma ville');
+  // La feuille de plan : extrait parcellaire, rose des vents, et le titre dans son cartouche (en bas à gauche, comme sur un vrai plan).
+  const cle = (trame: Parameters<typeof pastille>[0], testid: string, label: string, onclick: () => void): HTMLElement => {
+    const b = h('button', { class: 'btn quiet cle', testid, onclick }, h('span', {}, label));
+    b.insertAdjacentHTML('afterbegin', pastille(trame));
+    return b;
+  };
   return h(
     'div',
     { class: 'title-screen home', testid: 'title' },
     h(
       'div',
-      { class: 'title-card' },
-      h('p', { class: 'kicker' }, 'Un city builder des canaux'),
-      h('h1', {}, 'Kev', h('em', {}, 'havre')),
-      h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare : bâtis une métropole sur le delta.'),
+      { class: 'feuille' },
+      h(
+        'div',
+        { class: 'feuille-cadre' },
+        h('div', { class: 'feuille-plan', html: planSvg() }, h('span', { class: 'rose', html: ROSE })),
+        h(
+          'div',
+          { class: 'cartouche' },
+          h('p', { class: 'kicker' }, 'Plan cadastral · Feuille n° 1'),
+          h('h1', {}, 'Kev', h('em', {}, 'havre')),
+          h('p', { class: 'tagline' }, 'Du premier chemin de terre au Grand Phare\u00a0: bâtis une métropole sur le delta.'),
+          h('p', { class: 'echelle' }, h('i', {}), h('span', {}, 'Échelle 1 : 2 500')),
+        ),
+      ),
     ),
     h('div', { class: 'title-main' }, main),
     h(
       'div',
-      { class: 'title-more' },
-      h('button', { class: 'btn quiet', testid: 'new-game', onclick: actions.newGame }, auto ? 'Nouvelle ville' : 'Choisir mon site'),
-      h('button', { class: 'btn quiet', testid: 'load-game', onclick: actions.load }, 'Charger'),
-      h('button', { class: 'btn quiet', testid: 'title-options', onclick: actions.options }, 'Options'),
+      { class: 'title-more legende' },
+      h('p', { class: 'legende-titre' }, 'Légende'),
+      cle('borne', 'new-game', auto ? 'Nouvelle ville' : 'Choisir mon site', actions.newGame),
+      cle('feuille', 'load-game', 'Archives', actions.load),
+      cle('eau', 'title-options', 'Options', actions.options),
     ),
-    h('p', { class: 'credits' }, 'Kevin Creations · 2026'),
+    h('p', { class: 'credits' }, 'Levé par Kevin Creations · 2026'),
   );
 }
 
@@ -53,8 +71,8 @@ function drawMapPreview(c: HTMLCanvasElement, mapId: MapId, seed: number): void 
   const t = generateTerrain(seed, mapId, 64);
   const ctx = c.getContext('2d');
   if (!ctx) return;
-  const col: Record<number, string> = { [Terrain.Deep]: '#1f7f97', [Terrain.Water]: '#2fa3b3', [Terrain.Sand]: '#ecd7a2', [Terrain.Grass]: '#a4c46c', [Terrain.Forest]: '#5d8d4b', [Terrain.Hill]: '#b2a873' };
-  ctx.fillStyle = '#1f7f97';
+  const col: Record<number, string> = { [Terrain.Deep]: '#2d5f9a', [Terrain.Water]: '#6f96c4', [Terrain.Sand]: '#f1e6c8', [Terrain.Grass]: '#d3dba6', [Terrain.Forest]: '#9db67f', [Terrain.Hill]: '#cdb486' };
+  ctx.fillStyle = '#2d5f9a';
   ctx.fillRect(0, 0, c.width, c.height);
   const s = c.width / 128;
   for (let y = 0; y < 64; y++) {
@@ -101,7 +119,7 @@ export function newGameScreen(app: App, onBack: () => void): HTMLElement {
     h(
       'div',
       { class: 'title-card wide', testid: 'newgame' },
-      h('header', { class: 'found-head' }, h('h2', {}, 'Fonder une ville'), h('button', { class: 'btn ghost', testid: 'newgame-back', onclick: onBack }, 'Retour')),
+      h('header', { class: 'found-head' }, h('div', {}, h('p', { class: 'kicker' }, 'Acte de fondation'), h('h2', {}, 'Fonder une ville')), h('button', { class: 'btn ghost', testid: 'newgame-back', onclick: onBack }, 'Retour')),
       h('label', { class: 'field' }, h('span', {}, 'Nom de la ville'), name),
       h('h3', {}, 'Le site'),
       h('div', { class: 'maps' }, ...mapBtns),

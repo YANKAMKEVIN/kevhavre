@@ -46,6 +46,16 @@ async function drag(page, a, b) {
   await page.mouse.up();
 }
 
+/** Glissement dont le dernier mouvement s'arrête avant `b` et dont le doigt se lève sur `b`, comme sur un
+ * téléphone lent (ou un geste vif) : le relâcher doit compter, pas seulement le dernier mouvement reçu. */
+async function dragLeveTard(page, a, avant, b) {
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(avant.x, avant.y, { steps: 4 });
+  await page.evaluate(([x, y]) => document.getElementById('world').dispatchEvent(new window.PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: y, bubbles: true })), [b.x, b.y]);
+  await page.mouse.up();
+}
+
 try {
   // ---------------- Ordinateur ----------------
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 820 } });
@@ -81,7 +91,7 @@ try {
   s = await summary(page);
   assert(s.roads === 9, `route : ${s.roads} cases au lieu de 9`);
   await page.click('[data-testid=tool-res]');
-  await drag(page, await center(page, plan.zone[0], plan.zone[1]), await center(page, plan.zone[2], plan.zone[3]));
+  await dragLeveTard(page, await center(page, plan.zone[0], plan.zone[1]), await center(page, plan.zone[2] - 1, plan.zone[3]), await center(page, plan.zone[2], plan.zone[3]));
   const zoned = await page.evaluate(() => window.__kevhavre.world.s.zone.filter((z) => z === 1).length);
   assert(zoned === 16, `zonage : ${zoned} parcelles au lieu de 16`);
   await page.click('[data-testid=tool-build]');

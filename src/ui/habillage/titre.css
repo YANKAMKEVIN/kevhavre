@@ -1,0 +1,37 @@
+/* Écran titre : la feuille n° 1 du plan cadastral. En haut l'extrait parcellaire et sa rose des vents,
+   en bas à gauche le cartouche (titre, échelle) ; dessous, la parcelle à fonder et la légende. */
+.title-screen.home { display: block; padding: 0; overflow: hidden; background: linear-gradient(180deg, rgba(14, 18, 26, .28), rgba(14, 18, 26, 0) 30%, rgba(14, 18, 26, 0) 62%, rgba(14, 18, 26, .5)); }
+.feuille { position: absolute; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); width: min(460px, calc(100% - 28px)); height: min(46%, 380px); padding: 7px; }
+/* Amorces de carroyage dans la marge, comme au bord d'une vraie feuille. */
+.feuille::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(42, 42, 42, .7) 0 1px, transparent 1px 24px) 12px 0 / 100% 4px no-repeat, repeating-linear-gradient(90deg, rgba(42, 42, 42, .7) 0 1px, transparent 1px 24px) 12px 100% / 100% 4px no-repeat, repeating-linear-gradient(180deg, rgba(42, 42, 42, .7) 0 1px, transparent 1px 24px) 0 12px / 4px 100% no-repeat, repeating-linear-gradient(180deg, rgba(42, 42, 42, .7) 0 1px, transparent 1px 24px) 100% 12px / 4px 100% no-repeat; }
+.feuille-cadre { height: 100%; display: flex; flex-direction: column; border: 1.5px solid var(--ink); }
+.feuille-plan { flex: 1; min-height: 0; position: relative; overflow: hidden; border-bottom: 1.5px solid var(--ink); }
+.feuille-plan > svg { width: 100%; height: 100%; }
+.rose { position: absolute; right: 8px; top: 8px; width: 48px; height: 48px; }
+/* Le mouvement du jeu : l'aiguille de la rose des vents cherche le nord. */
+.rose-aiguille { transform-origin: 24px 24px; animation: boussole 7s ease-in-out infinite alternate; }
+@keyframes boussole { 0% { transform: rotate(-9deg); } 30% { transform: rotate(6deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(8deg); } 100% { transform: rotate(-2deg); } }
+.cartouche { padding: 10px 14px 11px; text-align: left; }
+.cartouche h1 { font-size: clamp(46px, 14vw, 66px); line-height: .92; letter-spacing: -.012em; color: var(--ink); }
+.cartouche h1 em { font-style: normal; color: var(--terracotta-ink); }
+.tagline { color: var(--ink-2); margin: 7px 0 9px; font-size: 14px; line-height: 1.35; }
+.echelle { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.echelle i { width: 98px; height: 7px; flex: none; border: 1px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink) 0 16px, var(--faience) 16px 32px); }
+
+/* Un seul gros bouton sous le pouce (centré à 75,5 % de la hauteur) : la parcelle à fonder. */
+.title-main { position: absolute; left: 20px; right: 20px; top: 75.5%; transform: translateY(-50%); display: flex; justify-content: center; }
+.title-main .btn.big { width: min(340px, 100%); }
+/* Le reste se lit comme une légende de carte : une trame, un libellé. */
+.legende { position: absolute; left: 50%; top: calc(75.5% + 44px); transform: translateX(-50%); width: min(348px, calc(100% - 16px)); display: flex; justify-content: space-around; align-items: center; padding: 12px 2px 0; }
+.legende-titre { position: absolute; left: 10px; top: -9px; margin: 0; padding: 0 8px; background: var(--ink); color: var(--paper-solid); font: 700 12px/17px var(--titre); text-transform: uppercase; letter-spacing: .16em; }
+.cle.btn { font-size: 13px; gap: 5px; padding: 6px 5px; white-space: nowrap; }
+.pastille { width: 16px; height: 16px; }
+.credits { position: absolute; bottom: calc(6px + var(--safe-b)); left: 50%; transform: translateX(-50%); color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); padding: 1px 9px; font-size: 12px; margin: 0; white-space: nowrap; }
+
+@media (max-height: 560px) {
+  .feuille { top: calc(8px + var(--safe-t)); height: 56%; }
+  .cartouche { padding-top: 7px; padding-bottom: 8px; }
+  .cartouche h1 { font-size: 46px; }
+  .tagline, .credits, .legende-titre { display: none; }
+  .legende { padding-top: 0; top: calc(75.5% + 38px); }
+}

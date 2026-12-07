@@ -49,7 +49,7 @@ export class App {
       toolActive: () => this.screen === 'game' && this.tool.kind !== 'inspect',
       toolDown: (x, y) => this.toolDown(x, y),
       toolMove: (x, y) => this.toolMove(x, y),
-      toolUp: () => this.toolUp(),
+      toolUp: (x, y) => this.toolUp(x, y),
       toolCancel: () => this.cancelDrag(),
       tap: (x, y) => this.tap(x, y),
       hover: (x, y) => this.hoverAt(x, y),
@@ -360,7 +360,10 @@ export class App {
     } else if (tool.kind === 'build') this.previewBuild(d.x1, d.y1);
   }
 
-  private toolUp(): void {
+  /** Le doigt se lève : la case sous le doigt clôt le tracé, même si aucun mouvement ne l'a annoncée
+   * (geste vif, ou téléphone lent qui regroupe les derniers mouvements). */
+  private toolUp(sx: number, sy: number): void {
+    this.toolMove(sx, sy);
     const d = this.drag;
     if (!d) return;
     this.drag = null;

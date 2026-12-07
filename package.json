@@ -1,6 +1,6 @@
 {
   "name": "kevhavre",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Kevhavre — city builder : bâtir une cité des canaux, du hameau à la métropole, et allumer le Grand Phare",
   "type": "module",
@@ -39,7 +39,6 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
     "@capacitor/ios": "8.6.3",
-    "@fontsource/fraunces": "^5.1.0",
     "@fontsource/manrope": "^5.1.0"
   }
 }
